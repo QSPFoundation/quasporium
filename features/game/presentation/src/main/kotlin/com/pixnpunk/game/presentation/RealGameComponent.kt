@@ -13,6 +13,7 @@ import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.slot.child
 import com.arkivanov.decompose.router.slot.childSlot
 import com.arkivanov.decompose.router.slot.dismiss
+import com.arkivanov.decompose.router.slot.navigate
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
 import com.arkivanov.essenty.lifecycle.doOnCreate
@@ -173,7 +174,9 @@ class RealGameComponent(
                     if (!isAnswered && dialogId != null) {
                         engineInteractor.submitCommand(EngineCommand.DismissDialog(dialogId))
                     }
-                    dialogNavigation.dismiss()
+                    dialogNavigation.navigate {
+                        current -> current.takeUnless { it == config }
+                    }
                 }
             )
         }
@@ -295,7 +298,9 @@ class RealGameComponent(
             .distinctUntilChanged()
             .onEach { active ->
                 if (active == null) {
-                    dialogNavigation.dismiss()
+                    dialogNavigation.navigate { current ->
+                        current.takeUnless { it?.engineDialogId != null }
+                    }
                 } else {
                     dialogNavigation.activate(engineDialogConfig(active))
                 }
