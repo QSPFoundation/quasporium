@@ -14,6 +14,7 @@ dependencies {
     api(project(":core:dto"))
     api(project(":core:notification"))
     implementation(project(":core:logger"))
+    implementation(project(":core:network"))
 
     api(project(":features:stock:domain"))
 

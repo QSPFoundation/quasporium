@@ -1,6 +1,7 @@
 package com.pixnpunk.stock.data.di
 
 import androidx.work.WorkManager
+import com.pixnpunk.network.downloadsHttpClient
 import com.pixnpunk.stock.data.download.GameDownloader
 import com.pixnpunk.stock.data.repository.LocalRepositoryImpl
 import com.pixnpunk.stock.data.repository.RemoteRepositoryImpl
@@ -15,7 +16,7 @@ import org.koin.dsl.module
 
 val stockDataModule = module {
     single { WorkManager.getInstance(get()) }
-    factory { GameDownloader(get()) }
+    factory { GameDownloader(get(downloadsHttpClient)) }
     workerOf(::InstallGameWorker)
 
     singleOf(::LocalRepositoryImpl) {

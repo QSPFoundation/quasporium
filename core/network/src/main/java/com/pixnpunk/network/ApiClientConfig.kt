@@ -1,6 +1,8 @@
 package com.pixnpunk.network
 
+import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -9,7 +11,9 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val MAX_RETRIES = 2
@@ -29,6 +33,20 @@ private fun Throwable.isTimeout(): Boolean =
     this is HttpRequestTimeoutException ||
         this is ConnectTimeoutException ||
         this is java.net.SocketTimeoutException
+
+internal fun apiHttpClient(
+    okHttpClient: OkHttpClient,
+    trafficTag: TrafficTag
+): HttpClient =
+    HttpClient(OkHttp) {
+        engine {
+            preconfigured =
+                okHttpClient
+                    .withTrafficTag(trafficTag)
+            dispatcher = Dispatchers.IO
+        }
+        installApiDefaults()
+    }
 
 internal fun HttpClientConfig<*>.installApiDefaults() {
     expectSuccess = true

@@ -26,7 +26,10 @@ internal fun imageHttpClient(
 ): HttpClient =
     HttpClient(OkHttp) {
         engine {
-            preconfigured = okHttpClient.withoutHttpCache()
+            preconfigured =
+                okHttpClient
+                    .withoutHttpCache()
+                    .withTrafficTag(TrafficTag.IMAGES)
             dispatcher = Dispatchers.IO
         }
         install(HttpTimeout) {
