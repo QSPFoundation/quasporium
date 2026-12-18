@@ -25,5 +25,6 @@ data class DialogsConfig(
     val supportValue: String = "",
     val supportErrorValue: String = "",
     val menuItems: List<InteractableItem> = emptyList(),
-    val saveItems: List<LibSaveItem> = emptyList()
+    val saveItems: List<LibSaveItem> = emptyList(),
+    val engineDialogId: Long? = null
 )

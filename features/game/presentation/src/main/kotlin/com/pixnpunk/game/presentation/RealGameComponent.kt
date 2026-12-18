@@ -30,6 +30,7 @@ import com.pixnpunk.dto.OutputState
 import com.pixnpunk.dto.OutputStateValue
 import com.pixnpunk.dto.SettingsEntity
 import com.pixnpunk.extra.presentation.RealExtraComponent
+import com.pixnpunk.game.domain.model.ActiveDialog
 import com.pixnpunk.game.domain.model.EngineDialog
 import com.pixnpunk.game.domain.model.GameId
 import com.pixnpunk.game.domain.model.GameState
@@ -150,6 +151,7 @@ class RealGameComponent(
             serializer = null
         ) { config, context ->
             var isAnswered = false
+            val dialogId = config.engineDialogId
             RealDialogsComponent(
                 componentContext = context,
                 settingsEntity = settingsState.value,
@@ -157,19 +159,19 @@ class RealGameComponent(
                 onCleanError = ::onCleanError,
                 inputValue = {
                     isAnswered = true
-                    onInputValue(it)
+                    onInputValue(it, dialogId)
                 },
                 confirmMessage = {
                     isAnswered = true
-                    onConfirmMessage(it)
+                    onConfirmMessage(it, dialogId)
                 },
                 declineMessage = {
                     isAnswered = true
                     onDeclineMessage(it)
                 },
                 onDismissed = {
-                    if (!isAnswered) {
-                        engineInteractor.submitCommand(EngineCommand.DismissDialog)
+                    if (!isAnswered && dialogId != null) {
+                        engineInteractor.submitCommand(EngineCommand.DismissDialog(dialogId))
                     }
                     dialogNavigation.dismiss()
                 }
@@ -291,50 +293,11 @@ class RealGameComponent(
         engineState
             .map { it.activeDialog }
             .distinctUntilChanged()
-            .onEach { dialog ->
-                if (dialog == null) {
+            .onEach { active ->
+                if (active == null) {
                     dialogNavigation.dismiss()
                 } else {
-                    when (dialog) {
-                        is EngineDialog.Message ->
-                            doShowDialog(
-                                LibTypeDialog.DIALOG_MESSAGE,
-                                dialog.text
-                            )
-
-                        is EngineDialog.Input ->
-                            doShowDialog(
-                                LibTypeDialog.DIALOG_INPUT_BOX,
-                                dialog.prompt
-                            )
-
-                        is EngineDialog.Picture ->
-                            doShowDialog(
-                                LibTypeDialog.DIALOG_PICTURE,
-                                dialog.imagePath.value
-                            )
-
-                        is EngineDialog.Error ->
-                            doShowDialog(
-                                LibTypeDialog.DIALOG_ERROR,
-                                dialog.details
-                            )
-
-                        is EngineDialog.Menu ->
-                            doShowDialog(
-                                LibTypeDialog.DIALOG_MENU,
-                                inputListItems = dialog.items
-                            )
-
-                        EngineDialog.PreviousGameRunning ->
-                            dialogNavigation.activate(
-                                DialogsConfig(
-                                    dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
-                                    outputState = OutputState.OUTPUT_ENGINE_BUSY,
-                                    outputValue = string(R.string.game_previous_still_finishing)
-                                )
-                            )
-                    }
+                    dialogNavigation.activate(engineDialogConfig(active))
                 }
             }
             .launchIn(componentScope)
@@ -393,19 +356,90 @@ class RealGameComponent(
         }
     }
 
-    private fun onConfirmMessage(value: OutputStateValue) {
+    private fun dialogConfig(
+        dialogState: LibTypeDialog,
+        inputString: String = "",
+        inputListItems: List<InteractableItem> = emptyList()
+    ): DialogsConfig =
+        when (dialogState) {
+            LibTypeDialog.DIALOG_SAVEGAME ->
+                DialogsConfig(
+                    dialogsState = DialogsState.DIALOG_INPUT_VALUE,
+                    inputState = InputState.INPUT_SAVE_NAME,
+                    initialValue = inputString
+                )
+
+            LibTypeDialog.DIALOG_MESSAGE,
+            LibTypeDialog.DIALOG_ERROR ->
+                DialogsConfig(
+                    dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
+                    outputState = OutputState.OUTPUT_SIMPLE_MSG,
+                    outputValue = inputString
+                )
+
+            LibTypeDialog.DIALOG_INPUT_BOX,
+            LibTypeDialog.DIALOG_INPUT_AREA,
+            LibTypeDialog.DIALOG_INPUT_EXEC ->
+                DialogsConfig(
+                    dialogsState = DialogsState.DIALOG_INPUT_VALUE,
+                    inputState =
+                        when (dialogState) {
+                            LibTypeDialog.DIALOG_INPUT_BOX -> InputState.INPUT_WITH_MESSAGE_BOX
+                            LibTypeDialog.DIALOG_INPUT_AREA -> InputState.INPUT_WITH_MESSAGE_AREA
+                            else -> InputState.INPUT_WITH_MESSAGE_EXEC
+                        },
+                    supportValue = inputString
+                )
+
+            LibTypeDialog.DIALOG_PICTURE ->
+                DialogsConfig(
+                    dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
+                    outputState = OutputState.OUTPUT_IMAGE,
+                    outputValue = inputString
+                )
+
+            LibTypeDialog.DIALOG_MENU ->
+                DialogsConfig(
+                    dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
+                    outputState = OutputState.OUTPUT_LIST_MENU,
+                    menuItems = inputListItems
+                )
+        }
+
+    private fun engineDialogConfig(active: ActiveDialog): DialogsConfig =
+        when (val dialog = active.dialog) {
+            is EngineDialog.Message -> dialogConfig(LibTypeDialog.DIALOG_MESSAGE, dialog.text)
+            is EngineDialog.Input -> dialogConfig(LibTypeDialog.DIALOG_INPUT_BOX, dialog.prompt)
+            is EngineDialog.Picture -> dialogConfig(LibTypeDialog.DIALOG_PICTURE, dialog.imagePath.value)
+            is EngineDialog.Error -> dialogConfig(LibTypeDialog.DIALOG_ERROR, dialog.details)
+            is EngineDialog.Menu -> dialogConfig(LibTypeDialog.DIALOG_MENU, inputListItems = dialog.items)
+            EngineDialog.PreviousGameRunning ->
+                DialogsConfig(
+                    dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
+                    outputState = OutputState.OUTPUT_ENGINE_BUSY,
+                    outputValue = string(R.string.game_previous_still_finishing)
+                )
+        }.copy(engineDialogId = active.id)
+
+    private fun onConfirmMessage(value: OutputStateValue, dialogId: Long?) {
         when (value.state) {
             OutputState.OUTPUT_RESTART_GAME ->
                 engineInteractor.submitCommand(EngineCommand.RestartGame)
 
             OutputState.OUTPUT_LIST_MENU ->
-                engineInteractor.submitCommand(EngineCommand.SelectMenuItem(value.menuIndex))
+                if (dialogId != null) {
+                    engineInteractor.submitCommand(
+                        EngineCommand.SelectMenuItem(dialogId, value.menuIndex)
+                    )
+                }
 
             OutputState.OUTPUT_LIST_SAVES ->
                 engineInteractor.submitCommand(EngineCommand.LoadSave(VfsPath(value.selFileBox)))
 
             OutputState.OUTPUT_SIMPLE_MSG ->
-                engineInteractor.submitCommand(EngineCommand.DismissDialog)
+                if (dialogId != null) {
+                    engineInteractor.submitCommand(EngineCommand.DismissDialog(dialogId))
+                }
 
             OutputState.OUTPUT_ENGINE_BUSY ->
                 _uiState.update { it.copy(isAppRestartRequested = true) }
@@ -435,14 +469,16 @@ class RealGameComponent(
         }
     }
 
-    private fun onInputValue(msg: Pair<InputState, String>) {
+    private fun onInputValue(msg: Pair<InputState, String>, dialogId: Long?) {
         val (state, inputString) = msg
         when (state) {
             InputState.INPUT_WITH_MESSAGE_AREA ->
                 engineInteractor.submitCommand(EngineCommand.SubmitInputArea(inputString))
 
             InputState.INPUT_WITH_MESSAGE_BOX ->
-                engineInteractor.submitCommand(EngineCommand.SubmitInput(inputString))
+                if (dialogId != null) {
+                    engineInteractor.submitCommand(EngineCommand.SubmitInput(dialogId, inputString))
+                }
 
             InputState.INPUT_SAVE_NAME ->
                 componentScope.launch {
@@ -537,84 +573,7 @@ class RealGameComponent(
         dialogState: LibTypeDialog,
         inputString: String,
         inputListItems: List<InteractableItem>
-    ) {
-        when (dialogState) {
-            LibTypeDialog.DIALOG_SAVEGAME -> {
-                dialogNavigation.activate(
-                    DialogsConfig(
-                        dialogsState = DialogsState.DIALOG_INPUT_VALUE,
-                        inputState = InputState.INPUT_SAVE_NAME,
-                        initialValue = inputString
-                    )
-                )
-            }
-
-            LibTypeDialog.DIALOG_MESSAGE -> {
-                val oldConfig = dialogSlot.child?.configuration as? DialogsConfig
-                if (oldConfig != null && oldConfig.dialogsState == DialogsState.DIALOG_OUTPUT_VALUE) {
-                    dialogNavigation.activate(
-                        configuration = oldConfig.copy(
-                            isError = true,
-                            supportErrorValue = inputString
-                        )
-                    )
-                } else {
-                    dialogNavigation.activate(
-                        DialogsConfig(
-                            dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
-                            outputValue = inputString,
-                            outputState = OutputState.OUTPUT_SIMPLE_MSG
-                        )
-                    )
-                }
-            }
-
-            LibTypeDialog.DIALOG_ERROR -> {
-                dialogNavigation.activate(
-                    configuration = DialogsConfig(
-                        dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
-                        outputState = OutputState.OUTPUT_SIMPLE_MSG,
-                        outputValue = inputString
-                    )
-                )
-            }
-
-            LibTypeDialog.DIALOG_INPUT_BOX,
-            LibTypeDialog.DIALOG_INPUT_AREA,
-            LibTypeDialog.DIALOG_INPUT_EXEC ->
-                dialogNavigation.activate(
-                    configuration = DialogsConfig(
-                        dialogsState = DialogsState.DIALOG_INPUT_VALUE,
-                        inputState =
-                            when (dialogState) {
-                                LibTypeDialog.DIALOG_INPUT_BOX -> InputState.INPUT_WITH_MESSAGE_BOX
-                                LibTypeDialog.DIALOG_INPUT_AREA -> InputState.INPUT_WITH_MESSAGE_AREA
-                                else -> InputState.INPUT_WITH_MESSAGE_EXEC
-                            },
-                        supportValue = inputString
-                    )
-                )
-
-            LibTypeDialog.DIALOG_PICTURE -> {
-                dialogNavigation.activate(
-                    configuration = DialogsConfig(
-                        dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
-                        outputState = OutputState.OUTPUT_IMAGE,
-                        outputValue = inputString
-                    )
-                )
-            }
-
-            LibTypeDialog.DIALOG_MENU ->
-                dialogNavigation.activate(
-                    configuration = DialogsConfig(
-                        dialogsState = DialogsState.DIALOG_OUTPUT_VALUE,
-                        outputState = OutputState.OUTPUT_LIST_MENU,
-                        menuItems = inputListItems
-                    )
-                )
-        }
-    }
+    ) = dialogNavigation.activate(dialogConfig(dialogState, inputString, inputListItems))
 
     override fun stateSwitchExtraSlot() {
         extraNavigation.dismiss()

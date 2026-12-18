@@ -106,7 +106,7 @@ internal class EngineSwitchTest {
             val reached = withTimeoutOrNull(10.seconds) {
                 current.state.first {
                     (it as? GameState.Running)?.mainDescription?.trim() == expected ||
-                            it.activeDialog is EngineDialog.Error
+                            it.activeDialog?.dialog is EngineDialog.Error
                 }
             }
             val state = current.state.value

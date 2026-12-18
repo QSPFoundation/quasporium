@@ -20,6 +20,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CopyOnWriteArrayList
@@ -57,6 +59,11 @@ class GameEngineInteractorImplTest {
                 ACTION_TWO_INPUTS -> {
                     log += "input=" + engineListener.onInputBox("1")
                     log += "input2=" + engineListener.onInputBox("2")
+                }
+                ACTION_TWO_MESSAGES -> {
+                    engineListener.onShowMessage("hi")
+                    engineListener.onShowMessage("hi")
+                    log += "messagesDone"
                 }
                 ACTION_FAILING -> throw IllegalStateException("native call failed")
                 ACTION_BLOCKING -> release.await(3, TimeUnit.SECONDS)
@@ -196,6 +203,12 @@ class GameEngineInteractorImplTest {
         return log.dropWhile { it != "action$ACTION_BLOCKING" }.drop(1).filter { it != "audioClosed" }
     }
 
+    private fun GameEngineInteractorImpl.dialogId(): Long =
+        requireNotNull(state.value.activeDialog).id
+
+    private fun GameEngineInteractorImpl.inputPrompt(): String? =
+        (state.value.activeDialog?.dialog as? EngineDialog.Input)?.prompt
+
     private companion object {
         const val ACTION_INPUT = 0
         const val ACTION_SIMPLE = 1
@@ -204,6 +217,7 @@ class GameEngineInteractorImplTest {
         const val ACTION_TWO_INPUTS = 4
         const val ACTION_FAILING = 5
         const val ACTION_BLOCKING = 6
+        const val ACTION_TWO_MESSAGES = 7
     }
 
     @After
@@ -218,9 +232,9 @@ class GameEngineInteractorImplTest {
     fun dismissingInputReturnsEmptyStringAndReleasesEngine() {
         val engine = newEngine()
         engine.submitCommand(EngineCommand.ExecuteAction(ACTION_INPUT))
-        assertTrue(waitUntil { engine.state.value.activeDialog is EngineDialog.Input })
+        assertTrue(waitUntil { engine.state.value.activeDialog?.dialog is EngineDialog.Input })
 
-        engine.submitCommand(EngineCommand.DismissDialog)
+        engine.submitCommand(EngineCommand.DismissDialog(engine.dialogId()))
         engine.submitCommand(EngineCommand.ExecuteAction(ACTION_SIMPLE))
 
         assertTrue("engine continues after dismiss: $log", waitUntil { "action$ACTION_SIMPLE" in log })
@@ -228,12 +242,53 @@ class GameEngineInteractorImplTest {
     }
 
     @Test
+    fun answerToAPreviousDialogLeavesTheNextOneOpen() {
+        val engine = newEngine()
+        engine.submitCommand(EngineCommand.ExecuteAction(ACTION_TWO_INPUTS))
+        assertTrue(waitUntil { engine.inputPrompt() == "1" })
+        val firstId = engine.dialogId()
+
+        engine.submitCommand(EngineCommand.SubmitInput(firstId, "a"))
+        assertTrue(waitUntil { engine.inputPrompt() == "2" })
+        val secondId = engine.dialogId()
+        assertNotEquals(firstId, secondId)
+
+        // A late answer from the first dialog, e.g. its window being dismissed after the reply
+        engine.submitCommand(EngineCommand.DismissDialog(firstId))
+        engine.submitCommand(EngineCommand.SubmitInput(firstId, "stale"))
+        assertEquals(secondId, engine.state.value.activeDialog?.id)
+
+        engine.submitCommand(EngineCommand.SubmitInput(secondId, "b"))
+        engine.submitCommand(EngineCommand.ExecuteAction(ACTION_SIMPLE))
+
+        assertTrue("$log", waitUntil { "action$ACTION_SIMPLE" in log })
+        assertEquals(listOf("init", "action4", "input=a", "input2=b", "action1"), log.toList())
+    }
+
+    @Test
+    fun identicalDialogsInARowAreShownSeparately() {
+        val engine = newEngine()
+        engine.submitCommand(EngineCommand.ExecuteAction(ACTION_TWO_MESSAGES))
+        assertTrue(waitUntil { engine.state.value.activeDialog?.dialog is EngineDialog.Message })
+        val firstId = engine.dialogId()
+
+        engine.submitCommand(EngineCommand.DismissDialog(firstId))
+        assertTrue(waitUntil { engine.state.value.activeDialog.let { it != null && it.id != firstId } })
+        assertEquals(EngineDialog.Message("hi"), engine.state.value.activeDialog?.dialog)
+
+        engine.submitCommand(EngineCommand.DismissDialog(engine.dialogId()))
+
+        assertTrue("$log", waitUntil { "messagesDone" in log })
+        assertNull(engine.state.value.activeDialog)
+    }
+
+    @Test
     fun dismissingMenuReturnsMinusOne() {
         val engine = newEngine()
         engine.submitCommand(EngineCommand.ExecuteAction(ACTION_MENU))
-        assertTrue(waitUntil { engine.state.value.activeDialog is EngineDialog.Menu })
+        assertTrue(waitUntil { engine.state.value.activeDialog?.dialog is EngineDialog.Menu })
 
-        engine.submitCommand(EngineCommand.DismissDialog)
+        engine.submitCommand(EngineCommand.DismissDialog(engine.dialogId()))
 
         assertTrue("$log", waitUntil { "menu=-1" in log })
     }
@@ -242,10 +297,10 @@ class GameEngineInteractorImplTest {
     fun failedCommandIsReportedAndLoopContinues() {
         val engine = newEngine()
         engine.submitCommand(EngineCommand.ExecuteAction(ACTION_FAILING))
-        assertTrue("error shown: $log", waitUntil { engine.state.value.activeDialog is EngineDialog.Error })
+        assertTrue("error shown: $log", waitUntil { engine.state.value.activeDialog?.dialog is EngineDialog.Error })
         assertEquals("native call failed", reported.single().message)
 
-        engine.submitCommand(EngineCommand.DismissDialog)
+        engine.submitCommand(EngineCommand.DismissDialog(engine.dialogId()))
         engine.submitCommand(EngineCommand.ExecuteAction(ACTION_SIMPLE))
 
         assertTrue("engine loop still runs: $log", waitUntil { "action$ACTION_SIMPLE" in log })
@@ -272,7 +327,7 @@ class GameEngineInteractorImplTest {
     fun shutdownWithOpenDialogDestroysEngineBeforeNextInit() {
         val first = newEngine()
         first.submitCommand(EngineCommand.ExecuteAction(ACTION_TWO_INPUTS))
-        assertTrue(waitUntil { first.state.value.activeDialog is EngineDialog.Input })
+        assertTrue(waitUntil { first.state.value.activeDialog?.dialog is EngineDialog.Input })
 
         first.shutdown()
         first.shutdown() // idempotent
@@ -313,7 +368,10 @@ class GameEngineInteractorImplTest {
         val second = newEngine(releaseTimeout = 200.milliseconds)
         second.submitCommand(EngineCommand.LoadGame(VfsPath("/game.qsp")))
 
-        assertTrue("$log", waitUntil(1000) { second.state.value.activeDialog == EngineDialog.PreviousGameRunning })
+        assertTrue(
+            "$log",
+            waitUntil(1000) { second.state.value.activeDialog?.dialog == EngineDialog.PreviousGameRunning }
+        )
         assertTrue(second.state.value is GameState.Idle)
 
         bridge.release.countDown()
@@ -352,10 +410,10 @@ class GameEngineInteractorImplTest {
         val engine = newEngine(thresholds = fastThresholds)
         val activity = engine.recordActivity()
         engine.submitCommand(EngineCommand.ExecuteAction(ACTION_INPUT))
-        assertTrue(waitUntil { engine.state.value.activeDialog is EngineDialog.Input })
+        assertTrue(waitUntil { engine.state.value.activeDialog?.dialog is EngineDialog.Input })
 
         Thread.sleep(1200)
-        engine.submitCommand(EngineCommand.SubmitInput("name"))
+        engine.submitCommand(EngineCommand.SubmitInput(engine.dialogId(), "name"))
 
         assertTrue("$log", waitUntil { "input=name" in log })
         assertEquals(listOf(ScriptState.IDLE), activity.toList())

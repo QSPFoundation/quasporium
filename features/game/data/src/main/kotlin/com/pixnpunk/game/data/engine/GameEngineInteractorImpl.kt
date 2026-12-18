@@ -4,6 +4,7 @@ import com.pixnpunk.game.data.engine.jni.NativeEngineBridge
 import com.pixnpunk.game.data.engine.jni.NativeEngineListener
 import com.pixnpunk.game.data.model.RawItem
 import com.pixnpunk.game.data.vfs.FileSystemProvider
+import com.pixnpunk.game.domain.model.ActiveDialog
 import com.pixnpunk.game.domain.model.EngineDialog
 import com.pixnpunk.game.domain.model.GameId
 import com.pixnpunk.game.domain.model.GameState
@@ -73,7 +74,8 @@ internal class GameEngineInteractorImpl(
     private val isTimerPaused = atomic(false)
     private val counterIntervalMs = atomic(500L)
 
-    private val pendingDialog = atomic<CompletableDeferred<DialogResult>?>(null)
+    private val pendingDialog = atomic<PendingDialog?>(null)
+    private val lastDialogId = atomic(0L)
     private val busySince = atomic<TimeMark?>(null)
 
     private val EngineCommand.isPlayerInput: Boolean
@@ -98,10 +100,15 @@ internal class GameEngineInteractorImpl(
         data class MenuItem(val index: Int) : DialogResult
     }
 
+    private class PendingDialog(
+        val id: Long,
+        val result: CompletableDeferred<DialogResult> = CompletableDeferred()
+    )
+
     init {
         engineScope.launch(Dispatchers.Default) {
             if (!awaitEngineThread()) {
-                _state.value = GameState.Idle(EngineDialog.PreviousGameRunning)
+                _state.value = GameState.Idle(newDialog(EngineDialog.PreviousGameRunning))
                 return@launch
             }
 
@@ -163,7 +170,7 @@ internal class GameEngineInteractorImpl(
         if (!isShutdown.compareAndSet(expect = false, update = true)) return
 
         commandChannel.close()
-        pendingDialog.getAndSet(null)?.complete(DialogResult.Dismissed)
+        pendingDialog.getAndSet(null)?.result?.complete(DialogResult.Dismissed)
         engineScope.cancel()
         audioService.closeAllFiles()
 
@@ -206,9 +213,15 @@ internal class GameEngineInteractorImpl(
 
     override fun submitCommand(command: EngineCommand) {
         when (command) {
-            is EngineCommand.SubmitInput -> completeDialog(DialogResult.Input(command.text))
-            is EngineCommand.SelectMenuItem -> completeDialog(DialogResult.MenuItem(command.index))
-            is EngineCommand.DismissDialog -> completeDialog(DialogResult.Dismissed)
+            is EngineCommand.SubmitInput ->
+                completeDialog(command.dialogId, DialogResult.Input(command.text))
+
+            is EngineCommand.SelectMenuItem ->
+                completeDialog(command.dialogId, DialogResult.MenuItem(command.index))
+
+            is EngineCommand.DismissDialog ->
+                completeDialog(command.dialogId, DialogResult.Dismissed)
+
             else ->
                 if (!command.isPlayerInput || _scriptState.value == ScriptState.IDLE) {
                     commandChannel.trySend(command)
@@ -301,8 +314,12 @@ internal class GameEngineInteractorImpl(
         }
     }
 
-    private fun updateDialogState(dialog: EngineDialog?) {
+    private fun newDialog(dialog: EngineDialog) =
+        ActiveDialog(id = lastDialogId.incrementAndGet(), dialog = dialog)
+
+    private fun updateDialogState(transform: (ActiveDialog?) -> ActiveDialog?) {
         _state.update { current ->
+            val dialog = transform(current.activeDialog)
             when (current) {
                 is GameState.Idle -> current.copy(activeDialog = dialog)
                 is GameState.Loading -> current.copy(activeDialog = dialog)
@@ -324,35 +341,38 @@ internal class GameEngineInteractorImpl(
     private fun reportFailure(e: Throwable) {
         logger.recordNonFatalException(e)
         if (!isShutdown.value) {
-            updateDialogState(
-                EngineDialog.Error(
-                    e.message ?: e::class.java.simpleName
-                )
-            )
+            updateDialogState {
+                newDialog(EngineDialog.Error(e.message ?: e::class.java.simpleName))
+            }
         }
     }
 
-    private fun completeDialog(result: DialogResult) {
-        pendingDialog.getAndSet(null)?.complete(result)
-        updateDialogState(null)
+    private fun completeDialog(dialogId: Long, result: DialogResult) {
+        updateDialogState { current -> current.takeUnless { it?.id == dialogId } }
+
+        val pending = pendingDialog.value ?: return
+        if (pending.id == dialogId && pendingDialog.compareAndSet(pending, null)) {
+            pending.result.complete(result)
+        }
     }
 
     private fun awaitDialog(dialog: EngineDialog): DialogResult =
         runBlocking {
             isUiBlocked.value = true
-            val deferred = CompletableDeferred<DialogResult>()
-            pendingDialog.value = deferred
+            val active = newDialog(dialog)
+            val pending = PendingDialog(active.id)
+            pendingDialog.value = pending
 
             if (isShutdown.value) {
                 isUiBlocked.value = false
                 return@runBlocking DialogResult.Dismissed
             }
 
-            updateDialogState(dialog)
+            updateDialogState { active }
 
             val isTracked = busySince.value != null
             stopStopwatch()
-            val result = deferred.await()
+            val result = pending.result.await()
             if (isTracked) startStopwatch()
             isUiBlocked.value = false
             result
