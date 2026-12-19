@@ -119,8 +119,6 @@ class HtmlProcessorRepositoryImpl(
     private fun Element.handleImagesInHtml(
         config: HtmlConfig
     ) = select("img").forEach { img ->
-        img.attr("loading", "lazy")
-
         val styleBuilder = StringBuilder()
         val oldStyle = img.attr("style")
         if (oldStyle.isNotBlank()) {
