@@ -2,6 +2,7 @@ package com.pixnpunk.storage.index
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -10,6 +11,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -25,15 +27,17 @@ class GameFileIndexImplTest {
     ) : GameFileTree {
         var scans = 0
         var gate: CompletableDeferred<Unit>? = null
+        var size = 42L
 
         override fun rootKey(rootUri: String) = rootUri.takeIf { it.startsWith("content://") }
 
         override fun documentUri(rootUri: String, documentId: String) = "$rootUri#$documentId"
 
-        override suspend fun scan(rootUri: String): Map<String, String>? {
+        override suspend fun scan(rootUri: String, onProgress: (filesFound: Int) -> Unit): GameFolder? {
             scans++
+            files?.keys?.indices?.forEach { onProgress(it + 1) }
             gate?.await()
-            return files
+            return files?.let { GameFolder(it, size) }
         }
     }
 
@@ -188,5 +192,46 @@ class GameFileIndexImplTest {
 
         assertEquals(GameFileLookup.Unknown, index.find(root, "pics/bg.png"))
         assertNull(cache.read(root))
+    }
+
+    @Test
+    fun `a refresh reports the files found and returns the folder size`() = runTest {
+        val progress = mutableListOf<Int>()
+
+        val size = index().refresh(root) { progress += it }
+
+        assertEquals(42L, size)
+        assertEquals(2, progress.last())
+    }
+
+    @Test
+    fun `a refresh joining a running scan gets its size too`() = runTest {
+        tree.gate = CompletableDeferred()
+        val index = index()
+        index.open(root)
+        runCurrent()
+
+        val size = async { index.refresh(root) }
+        runCurrent()
+        tree.gate!!.complete(Unit)
+
+        assertEquals(42L, size.await())
+        assertEquals(1, tree.scans)
+    }
+
+    @Test
+    fun `a refresh returns nothing when the scan fails or the game is deleted`() = runTest {
+        tree.files = null
+        assertNull(index().refresh(root))
+
+        tree.files = mapOf("music.mp3" to "id-music")
+        tree.gate = CompletableDeferred()
+        val index = index()
+        val size = async { index.refresh(root) }
+        runCurrent()
+        index.delete(root)
+
+        assertNull(size.await())
+        assertTrue(size.isCompleted)
     }
 }

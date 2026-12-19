@@ -131,19 +131,19 @@ class LocalRepositoryImpl(
     override suspend fun insertEntry(newEntry: GameEntry) =
         withContext(Dispatchers.IO) { gameDao.insert(newEntry.toEntity()) }
 
-    override suspend fun fillAndInsertEntry(entry: GameEntry) =
-        entry.gameDirPath.let { dirPath ->
-            withContext(Dispatchers.IO) { createSpecialFiles(dirPath) }
-            insertEntry(
-                entry.copy(
-                    listId = GameListType.Playable,
-                    fileSize =
-                        if (entry.fileSize != 0L) entry.fileSize
-                        else tryReceiveDirSize(dirPath)
-                )
+    override suspend fun fillAndInsertEntry(entry: GameEntry) {
+        val dirPath = entry.gameDirPath
+        withContext(Dispatchers.IO) { createSpecialFiles(dirPath) }
+        insertEntry(
+            entry.copy(
+                listId = GameListType.Playable,
+                fileSize =
+                    if (entry.fileSize != 0L) entry.fileSize
+                    else tryReceiveDirSize(dirPath)
             )
-            gameFileIndex.refresh(dirPath)
-        }
+        )
+        gameFileIndex.refresh(dirPath)
+    }
 
     override suspend fun migrateIfNeeded() = withContext(Dispatchers.IO) {
         if (prefs.getBoolean("is_game_folders_migrated_v1", false)) {

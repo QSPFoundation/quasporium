@@ -7,6 +7,8 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -33,6 +35,8 @@ internal class GameFileIndexImpl(
         fun idOf(path: String): String? = files[path] ?: byLowercase[path.lowercase(Locale.ROOT)]
     }
 
+    private class Scan(val filesFound: MutableStateFlow<Int>, val size: Deferred<Long?>)
+
     private companion object {
         const val NO_KEY = ""
     }
@@ -40,7 +44,7 @@ internal class GameFileIndexImpl(
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val current = AtomicReference<Snapshot?>()
     private val keys = ConcurrentHashMap<String, String>()
-    private val scans = HashMap<String, Deferred<Unit>>()
+    private val scans = HashMap<String, Scan>()
 
     private fun keyOf(rootUri: String): String? =
         keys.getOrPut(rootUri) { tree.rootKey(rootUri) ?: NO_KEY }.takeUnless { it == NO_KEY }
@@ -54,18 +58,21 @@ internal class GameFileIndexImpl(
         }
     }
 
-    private fun scan(key: String, rootUri: String): Deferred<Unit> =
+    private fun scan(key: String, rootUri: String): Scan =
         synchronized(scans) {
             scans.getOrPut(key) {
-                scope.async(start = CoroutineStart.LAZY) {
-                    val files = tree.scan(rootUri) ?: return@async
-                    publish(key, files)
-                    cache.write(key, files)
-                }.apply {
-                    invokeOnCompletion { synchronized(scans) { scans.remove(key, this) } }
+                val filesFound = MutableStateFlow(0)
+                val size = scope.async(start = CoroutineStart.LAZY) {
+                    val folder = tree.scan(rootUri) { filesFound.value = it } ?: return@async null
+                    publish(key, folder.files)
+                    cache.write(key, folder.files)
+                    folder.size
+                }
+                Scan(filesFound, size).also { scan ->
+                    size.invokeOnCompletion { synchronized(scans) { scans.remove(key, scan) } }
                 }
             }
-        }.apply { start() }
+        }.apply { size.start() }
 
     override fun open(rootUri: String) {
         val key = keyOf(rootUri) ?: return
@@ -81,13 +88,19 @@ internal class GameFileIndexImpl(
                     }
                 }
             }
-            scan(key, rootUri).await()
+            scan(key, rootUri).size.await()
         }
     }
 
-    override suspend fun refresh(rootUri: String) {
-        val key = keyOf(rootUri) ?: return
-        scan(key, rootUri).await()
+    override suspend fun refresh(rootUri: String, onProgress: suspend (filesFound: Int) -> Unit): Long? {
+        val key = keyOf(rootUri) ?: return null
+        val scan = scan(key, rootUri)
+        return coroutineScope {
+            val progress = launch { scan.filesFound.collect { onProgress(it) } }
+            scan.size.join()
+            progress.cancel()
+            if (scan.size.isCancelled) null else scan.size.await()
+        }
     }
 
     override fun find(rootUri: String, path: String): GameFileLookup {
@@ -115,7 +128,7 @@ internal class GameFileIndexImpl(
     override fun delete(rootUri: String) {
         val key = keyOf(rootUri) ?: return
         current.getAndUpdate { old -> old.takeUnless { it?.key == key } }
-        synchronized(scans) { scans[key] }?.cancel()
+        synchronized(scans) { scans[key] }?.size?.cancel()
         scope.launch { cache.delete(key) }
     }
 }

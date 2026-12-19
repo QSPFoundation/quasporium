@@ -32,7 +32,7 @@ class ExternalStoragePathHandlerTest {
 
         override fun open(rootUri: String) = Unit
 
-        override suspend fun refresh(rootUri: String) = Unit
+        override suspend fun refresh(rootUri: String, onProgress: suspend (filesFound: Int) -> Unit): Long? = null
 
         override fun find(rootUri: String, path: String) = answers[path] ?: GameFileLookup.Unknown
 

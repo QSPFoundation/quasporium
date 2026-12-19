@@ -11,7 +11,7 @@ sealed interface GameFileLookup {
 interface GameFileIndex {
     fun open(rootUri: String)
 
-    suspend fun refresh(rootUri: String)
+    suspend fun refresh(rootUri: String, onProgress: suspend (filesFound: Int) -> Unit = {}): Long?
 
     fun find(rootUri: String, path: String): GameFileLookup
 
