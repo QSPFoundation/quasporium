@@ -1,5 +1,6 @@
 package com.pixnpunk.stock.data.repository
 
+import android.content.ContentResolver
 import android.content.Context
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -19,7 +20,6 @@ import com.pixnpunk.stock.domain.model.SearchState
 import com.pixnpunk.stock.domain.model.SearchTokenType
 import com.pixnpunk.stock.domain.model.SortOrder
 import com.pixnpunk.stock.domain.repository.LocalRepository
-import com.pixnpunk.storage.DirUtil.tryReceiveDirSize
 import com.pixnpunk.storage.FileUtil.createSpecialFiles
 import com.pixnpunk.storage.index.GameFileIndex
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +33,8 @@ import java.util.*
 class LocalRepositoryImpl(
     private val context: Context,
     private val gameDao: GameDao,
-    private val gameFileIndex: GameFileIndex
+    private val gameFileIndex: GameFileIndex,
+    private val gamePreparations: PreparationRepositoryImpl
 ) : LocalRepository {
 
     private val prefs by lazy {
@@ -49,6 +50,7 @@ class LocalRepositoryImpl(
     override suspend fun deleteGameEntries(idsDelete: Set<Long>): Int =
         withContext(Dispatchers.IO) {
             gameDao.getByIds(idsDelete).onEach {
+                gamePreparations.cancel(it.gameDirPath)
                 gameFileIndex.delete(it.gameDirPath)
                 val gameDir = it.gameDirPath.toUri().toDocumentFile(context)
                 if (gameDir?.isRawFile == true) {
@@ -132,17 +134,9 @@ class LocalRepositoryImpl(
         withContext(Dispatchers.IO) { gameDao.insert(newEntry.toEntity()) }
 
     override suspend fun fillAndInsertEntry(entry: GameEntry) {
-        val dirPath = entry.gameDirPath
-        withContext(Dispatchers.IO) { createSpecialFiles(dirPath) }
-        insertEntry(
-            entry.copy(
-                listId = GameListType.Playable,
-                fileSize =
-                    if (entry.fileSize != 0L) entry.fileSize
-                    else tryReceiveDirSize(dirPath)
-            )
-        )
-        gameFileIndex.refresh(dirPath)
+        withContext(Dispatchers.IO) { createSpecialFiles(entry.gameDirPath) }
+        insertEntry(entry.copy(listId = GameListType.Playable))
+        if (entry.gameDirPath.toUri().scheme == ContentResolver.SCHEME_CONTENT) gamePreparations.start(entry)
     }
 
     override suspend fun migrateIfNeeded() = withContext(Dispatchers.IO) {

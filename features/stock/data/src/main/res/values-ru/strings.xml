@@ -17,4 +17,5 @@
     <string name="download_error_not_found">Файл игры не найден.</string>
     <string name="download_error_server">Ошибка сервера (%1$d).</string>
     <string name="download_error_unexpected">Не удалось сохранить файл игры.</string>
+    <string name="stock_prepare_game">Подготовка игры</string>
 </resources>

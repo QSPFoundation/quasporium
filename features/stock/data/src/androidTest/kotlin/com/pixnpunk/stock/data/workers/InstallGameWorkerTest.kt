@@ -340,6 +340,12 @@ class InstallGameWorkerTest {
             return ForegroundInfo(1, notification)
         }
 
+        override fun createPreparingForegroundInfo(
+            workId: UUID,
+            title: String,
+            text: String
+        ): ForegroundInfo = error("Not used by the install worker")
+
         override fun showPaused(
             workId: UUID,
             title: String,

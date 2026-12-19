@@ -70,6 +70,15 @@ class NotificationProviderImpl(
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .build()
 
+    private fun foregroundInfo(id: Int, notification: Notification) =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+            ForegroundInfo(
+                id,
+                notification,
+                FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            )
+        else ForegroundInfo(id, notification)
+
     @SuppressLint("MissingPermission")
     private fun notify(workId: UUID, notification: Notification) =
         notificationManager.notify(workId.notificationId, notification)
@@ -83,13 +92,26 @@ class NotificationProviderImpl(
         val notification = progressNotification(
             workManager.createCancelPendingIntent(workId), title, text, progress, ongoing = true
         )
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-            ForegroundInfo(
-                NOTIFICATION_ID, notification,
-                FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            )
-        else ForegroundInfo(NOTIFICATION_ID, notification)
+        return foregroundInfo(NOTIFICATION_ID, notification)
     }
+
+    override fun createPreparingForegroundInfo(
+        workId: UUID,
+        title: String,
+        text: String
+    ): ForegroundInfo =
+        foregroundInfo(
+            workId.notificationId,
+            NotificationCompat.Builder(context, CHANNEL_ID)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setSmallIcon(android.R.drawable.stat_notify_sync)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setProgress(0, 0, true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build()
+        )
 
     override fun showPaused(
         workId: UUID,

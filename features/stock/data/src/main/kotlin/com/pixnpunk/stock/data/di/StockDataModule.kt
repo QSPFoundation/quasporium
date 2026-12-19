@@ -3,9 +3,12 @@ package com.pixnpunk.stock.data.di
 import androidx.work.WorkManager
 import com.pixnpunk.network.downloadsHttpClient
 import com.pixnpunk.stock.data.download.GameDownloader
+import com.pixnpunk.stock.data.repository.PreparationRepositoryImpl
 import com.pixnpunk.stock.data.repository.LocalRepositoryImpl
 import com.pixnpunk.stock.data.repository.RemoteRepositoryImpl
 import com.pixnpunk.stock.data.workers.InstallGameWorker
+import com.pixnpunk.stock.data.workers.PrepareGameWorker
+import com.pixnpunk.stock.domain.repository.PreparationRepository
 import com.pixnpunk.stock.domain.repository.LocalRepository
 import com.pixnpunk.stock.domain.repository.RemoteRepository
 import io.ktor.client.*
@@ -18,6 +21,11 @@ val stockDataModule = module {
     single { WorkManager.getInstance(get()) }
     factory { GameDownloader(get(downloadsHttpClient)) }
     workerOf(::InstallGameWorker)
+    workerOf(::PrepareGameWorker)
+
+    singleOf(::PreparationRepositoryImpl) {
+        bind<PreparationRepository>()
+    }
 
     singleOf(::LocalRepositoryImpl) {
         bind<LocalRepository>()

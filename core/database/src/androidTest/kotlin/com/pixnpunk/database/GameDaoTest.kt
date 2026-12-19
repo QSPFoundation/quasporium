@@ -68,4 +68,22 @@ class GameDaoTest {
         assertEquals(2, dao.deleteAll(games + GameEntity(id = 3)))
         assertEquals(0, dao.countGames())
     }
+
+    @Test
+    fun missingFileSizeIsFilledOnlyForThatFolder() = runTest {
+        dao.insertAll(
+            listOf(
+                GameEntity(id = 1, gameDirPath = "content://one"),
+                GameEntity(id = 2, gameDirPath = "content://two"),
+                GameEntity(id = 3, gameDirPath = "content://three", fileSize = 7)
+            )
+        )
+
+        dao.updateMissingFileSize("content://one", 42)
+        dao.updateMissingFileSize("content://three", 42)
+
+        assertEquals(42L, dao.getById(1)?.fileSize)
+        assertEquals(0L, dao.getById(2)?.fileSize)
+        assertEquals(7L, dao.getById(3)?.fileSize)
+    }
 }

@@ -68,6 +68,9 @@ interface GameDao {
     @Query("UPDATE game SET gameDirPath = :newPath WHERE id = :gameId")
     suspend fun updateGamePath(gameId: Long, newPath: String)
 
+    @Query("UPDATE game SET fileSize = :size WHERE gameDirPath = :dirPath AND fileSize = 0")
+    suspend fun updateMissingFileSize(dirPath: String, size: Long)
+
     @Update
     suspend fun update(game: GameEntity)
 

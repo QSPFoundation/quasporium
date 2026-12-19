@@ -11,6 +11,7 @@ import com.pixnpunk.stock.domain.usecase.GetTranslatorSuggestionUseCase
 import com.pixnpunk.stock.domain.usecase.MigrateIfNeededUseCase
 import com.pixnpunk.stock.domain.usecase.ObserveEntryByIdUseCase
 import com.pixnpunk.stock.domain.usecase.ObserveInstallStateUseCase
+import com.pixnpunk.stock.domain.usecase.ObservePreparingGamesUseCase
 import com.pixnpunk.stock.domain.usecase.RemoveAbandonedInstallsUseCase
 import com.pixnpunk.stock.domain.usecase.SyncDictionariesUseCase
 import com.pixnpunk.stock.domain.usecase.UpsertEntryUseCase
@@ -26,6 +27,7 @@ val stockDomainModule = module {
     factoryOf(::SyncDictionariesUseCase)
     factoryOf(::RemoveAbandonedInstallsUseCase)
     factoryOf(::ObserveInstallStateUseCase)
+    factoryOf(::ObservePreparingGamesUseCase)
     factoryOf(::CancelInstallUseCase)
     factoryOf(::GetLocalGameEntriesUseCase)
     factoryOf(::GetRemoteGameEntriesExcludingLocalUseCase)
