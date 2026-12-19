@@ -118,17 +118,17 @@ fun GameWebView(
                         path != null
                     }
 
+                    val gameFiles by lazy {
+                        ExternalStoragePathHandler(
+                            ctx,
+                            component.gameDirUriBox,
+                            component.gameFileIndex
+                        )
+                    }
+
                     webViewClient = WebViewClient(
                         assetLoader = lazy {
                             WebViewAssetLoader.Builder()
-                                .addPathHandler(
-                                    "/game_files/",
-                                    ExternalStoragePathHandler(
-                                        ctx,
-                                        component.gameDirUriBox,
-                                        component.gameFileIndex
-                                    )
-                                )
                                 .addPathHandler(
                                     "/fonts/",
                                     WebViewAssetLoader.InternalStoragePathHandler(
@@ -138,6 +138,7 @@ fun GameWebView(
                                 )
                                 .build()
                         },
+                        loadGameFile = { path, range -> gameFiles.handle(path, range) },
                         onExecValue = component.onExecValue,
                         onOpenLink = component.onOpenLink,
                         onOpenImage = component.onOpenImage,

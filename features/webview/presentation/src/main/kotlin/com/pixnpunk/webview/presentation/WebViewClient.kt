@@ -4,19 +4,28 @@ import android.annotation.SuppressLint
 import android.net.Uri
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
 import com.pixnpunk.common.Base64Util.decodeBase64
 
+internal const val GAME_FILES_PATH = "/game_files/"
+
 @SuppressLint("MissingOnRenderProcessGone")
 internal class WebViewClient(
     private val assetLoader: Lazy<WebViewAssetLoader>,
+    private val loadGameFile: (path: String, range: String?) -> WebResourceResponse?,
     private val onExecValue: (String) -> Unit,
     private val onOpenLink: (String) -> Unit,
     private val onOpenImage: (String) -> Unit,
     private val onRenderProcessGone: () -> Unit
 ) : WebViewClient() {
+
+    private fun Uri.gameFilePath(): String? =
+        path?.takeIf {
+            scheme == "https" && authority == WebViewAssetLoader.DEFAULT_DOMAIN && it.startsWith(GAME_FILES_PATH)
+        }?.removePrefix(GAME_FILES_PATH)
 
     override fun onRenderProcessGone(
         view: WebView,
@@ -62,8 +71,13 @@ internal class WebViewClient(
         view: WebView,
         request: WebResourceRequest
     ) = runCatching {
-        assetLoader.value.shouldInterceptRequest(
-            request.url ?: throw NullPointerException()
-        )
+        val url = request.url ?: throw NullPointerException()
+        val gameFilePath = url.gameFilePath()
+        if (gameFilePath != null) {
+            val range = request.requestHeaders.entries.firstOrNull { it.key.equals("Range", ignoreCase = true) }
+            loadGameFile(gameFilePath, range?.value)
+        } else {
+            assetLoader.value.shouldInterceptRequest(url)
+        }
     }.getOrElse { super.shouldInterceptRequest(view, request) }
 }

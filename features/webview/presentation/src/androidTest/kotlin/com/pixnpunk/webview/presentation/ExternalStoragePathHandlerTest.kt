@@ -127,4 +127,31 @@ class ExternalStoragePathHandlerTest {
         assertArrayEquals(IMAGE, handler.bytes("images/logo.png"))
         assertEquals(listOf("images/logo.png"), index.forgotten)
     }
+
+    @Test
+    fun servesTheWholeFileWithItsLength() {
+        val response = handler.handle("images/logo.png")!!
+
+        assertEquals(200, response.statusCode)
+        assertEquals("4", response.responseHeaders["Content-Length"])
+        assertEquals("bytes", response.responseHeaders["Accept-Ranges"])
+    }
+
+    @Test
+    fun servesTheRequestedRange() {
+        val response = handler.handle("images/logo.png", "bytes=1-2")!!
+
+        assertEquals(206, response.statusCode)
+        assertEquals("bytes 1-2/4", response.responseHeaders["Content-Range"])
+        assertEquals("2", response.responseHeaders["Content-Length"])
+        assertArrayEquals(IMAGE.copyOfRange(1, 3), response.data.use { it.readBytes() })
+    }
+
+    @Test
+    fun refusesARangePastTheEnd() {
+        val response = handler.handle("images/logo.png", "bytes=4-")!!
+
+        assertEquals(416, response.statusCode)
+        assertEquals("bytes */4", response.responseHeaders["Content-Range"])
+    }
 }

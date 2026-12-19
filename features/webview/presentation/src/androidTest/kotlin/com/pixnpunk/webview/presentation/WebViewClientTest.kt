@@ -21,23 +21,32 @@ class WebViewClientTest {
     private val execValues = mutableListOf<String>()
     private val openedLinks = mutableListOf<String>()
     private val openedImages = mutableListOf<String>()
+    private val gameFileRequests = mutableListOf<Pair<String, String?>>()
     private var renderProcessGoneCount = 0
 
     private val client = WebViewClient(
         assetLoader = lazy { WebViewAssetLoader.Builder().build() },
+        loadGameFile = { path, range ->
+            gameFileRequests += path to range
+            null
+        },
         onExecValue = { execValues += it },
         onOpenLink = { openedLinks += it },
         onOpenImage = { openedImages += it },
         onRenderProcessGone = { renderProcessGoneCount++ }
     )
 
-    private fun request(url: String, hasGesture: Boolean = true) = object : WebResourceRequest {
+    private fun request(
+        url: String,
+        hasGesture: Boolean = true,
+        headers: Map<String, String> = emptyMap()
+    ) = object : WebResourceRequest {
         override fun getUrl(): Uri = Uri.parse(url)
         override fun isForMainFrame() = true
         override fun isRedirect() = false
         override fun hasGesture() = hasGesture
         override fun getMethod() = "GET"
-        override fun getRequestHeaders() = emptyMap<String, String>()
+        override fun getRequestHeaders() = headers
     }
 
     @Test
@@ -117,6 +126,18 @@ class WebViewClientTest {
 
         assertEquals(emptyList<String>(), openedLinks)
         assertEquals(emptyList<String>(), execValues)
+    }
+
+    @Test
+    fun gameFilesAreRequestedWithTheirRange() = onMainThread { view ->
+        val base = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}$GAME_FILES_PATH"
+
+        client.shouldInterceptRequest(view, request("${base}video/intro.mp4", headers = mapOf("range" to "bytes=0-")))
+        client.shouldInterceptRequest(view, request("${base}pics/%D1%84%D0%BE%D0%BD.png"))
+        client.shouldInterceptRequest(view, request("http://${WebViewAssetLoader.DEFAULT_DOMAIN}$GAME_FILES_PATH/a.png"))
+        client.shouldInterceptRequest(view, request("https://example.org$GAME_FILES_PATH/a.png"))
+
+        assertEquals(listOf("video/intro.mp4" to "bytes=0-", "pics/фон.png" to null), gameFileRequests)
     }
 
     @Test
