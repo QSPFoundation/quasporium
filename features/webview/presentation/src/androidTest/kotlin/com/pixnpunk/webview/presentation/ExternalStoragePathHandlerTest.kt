@@ -4,8 +4,11 @@ import android.content.Context
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.pixnpunk.storage.index.GameFileIndex
+import com.pixnpunk.storage.index.GameFileLookup
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -18,11 +21,37 @@ class ExternalStoragePathHandlerTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     private lateinit var root: File
+    private lateinit var gameDir: File
     private lateinit var handler: ExternalStoragePathHandler
+    private val index = FakeIndex()
+
+    private class FakeIndex : GameFileIndex {
+        val answers = mutableMapOf<String, GameFileLookup>()
+        val remembered = mutableMapOf<String, String>()
+        val forgotten = mutableListOf<String>()
+
+        override fun open(rootUri: String) = Unit
+
+        override suspend fun refresh(rootUri: String) = Unit
+
+        override fun find(rootUri: String, path: String) = answers[path] ?: GameFileLookup.Unknown
+
+        override fun remember(rootUri: String, path: String, uri: String) {
+            remembered[path] = uri
+        }
+
+        override fun forget(rootUri: String, path: String) {
+            forgotten += path
+        }
+
+        override fun delete(rootUri: String) = Unit
+    }
 
     private companion object {
         val IMAGE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47)
     }
+
+    private fun ExternalStoragePathHandler.bytes(path: String) = handle(path)?.data?.use { it.readBytes() }
 
     @Before
     fun setUp() {
@@ -30,12 +59,12 @@ class ExternalStoragePathHandlerTest {
             deleteRecursively()
             mkdirs()
         }
-        val gameDir = File(root, "game").apply { mkdirs() }
+        gameDir = File(root, "game").apply { mkdirs() }
         File(gameDir, "images").mkdirs()
         File(gameDir, "images/logo.png").writeBytes(IMAGE)
         File(root, "outside.txt").writeText("secret")
 
-        handler = ExternalStoragePathHandler(context, gameDir.toUri().toString())
+        handler = ExternalStoragePathHandler(context, gameDir.toUri().toString(), index)
     }
 
     @After
@@ -65,5 +94,37 @@ class ExternalStoragePathHandlerTest {
         for (path in paths) {
             assertNull(path, handler.handle(path))
         }
+    }
+
+    @Test
+    fun remembersFilesFoundOnDisk() {
+        handler.handle("images/logo.png")
+
+        assertEquals(
+            File(gameDir, "images/logo.png").toUri().toString(),
+            index.remembered["images/logo.png"]
+        )
+    }
+
+    @Test
+    fun servesWhatTheIndexFound() {
+        index.answers["pics/Logo.PNG"] = GameFileLookup.Found(File(gameDir, "images/logo.png").toUri().toString())
+
+        assertArrayEquals(IMAGE, handler.bytes("pics/Logo.PNG"))
+    }
+
+    @Test
+    fun doesNotLookForFilesTheIndexKnowsAreMissing() {
+        index.answers["images/logo.png"] = GameFileLookup.Missing
+
+        assertNull(handler.handle("images/logo.png"))
+    }
+
+    @Test
+    fun looksAgainWhenAnIndexedFileIsGone() {
+        index.answers["images/logo.png"] = GameFileLookup.Found(File(gameDir, "images/gone.png").toUri().toString())
+
+        assertArrayEquals(IMAGE, handler.bytes("images/logo.png"))
+        assertEquals(listOf("images/logo.png"), index.forgotten)
     }
 }

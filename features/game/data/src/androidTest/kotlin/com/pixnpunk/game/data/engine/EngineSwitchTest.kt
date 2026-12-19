@@ -3,6 +3,7 @@ package com.pixnpunk.game.data.engine
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.pixnpunk.game.data.NoGameFileIndex
 import com.pixnpunk.game.data.TestGame
 import com.pixnpunk.game.data.engine.jni.NativeEngineBridge
 import com.pixnpunk.game.data.engine.jni.QspEngineBridgeImpl
@@ -31,7 +32,7 @@ import kotlin.time.Duration.Companion.seconds
 internal class EngineSwitchTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val root = File(context.cacheDir, "engine-switch")
-    private val vfs = FileSystemProviderImpl(context)
+    private val vfs = FileSystemProviderImpl(context, NoGameFileIndex)
     private val errors = CopyOnWriteArrayList<Throwable>()
 
     private val legacy: NativeEngineBridge by lazy { QspLegacyEngineBridgeImpl(context) }

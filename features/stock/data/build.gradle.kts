@@ -9,7 +9,7 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
-    implementation(project(":core:storage"))
+    api(project(":core:storage"))
     api(project(":core:database"))
     api(project(":core:dto"))
     api(project(":core:notification"))

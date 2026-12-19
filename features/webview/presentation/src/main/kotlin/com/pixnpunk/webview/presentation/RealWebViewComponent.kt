@@ -4,6 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
 import com.pixnpunk.dto.SettingsEntity
 import com.pixnpunk.game.domain.model.LibUIConfig
+import com.pixnpunk.storage.index.GameFileIndex
 import com.pixnpunk.webview.domain.model.HtmlConfig
 import com.pixnpunk.webview.domain.usecase.FormatGameHtmlUseCase
 import com.pixnpunk.webview.presentation.model.WebViewState
@@ -35,6 +36,8 @@ class RealWebViewComponent(
     private val scope = coroutineScope()
 
     private val formatGameHtmlUseCase: FormatGameHtmlUseCase = get()
+
+    override val gameFileIndex: GameFileIndex = get()
 
     private val _model = MutableStateFlow(WebViewState())
     override val model: StateFlow<WebViewState> = _model.asStateFlow()

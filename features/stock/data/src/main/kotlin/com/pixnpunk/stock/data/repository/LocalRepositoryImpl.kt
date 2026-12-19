@@ -21,6 +21,7 @@ import com.pixnpunk.stock.domain.model.SortOrder
 import com.pixnpunk.stock.domain.repository.LocalRepository
 import com.pixnpunk.storage.DirUtil.tryReceiveDirSize
 import com.pixnpunk.storage.FileUtil.createSpecialFiles
+import com.pixnpunk.storage.index.GameFileIndex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,7 +32,8 @@ import java.util.*
 
 class LocalRepositoryImpl(
     private val context: Context,
-    private val gameDao: GameDao
+    private val gameDao: GameDao,
+    private val gameFileIndex: GameFileIndex
 ) : LocalRepository {
 
     private val prefs by lazy {
@@ -46,12 +48,11 @@ class LocalRepositoryImpl(
 
     override suspend fun deleteGameEntries(idsDelete: Set<Long>): Int =
         withContext(Dispatchers.IO) {
-            gameDao.getByIds(idsDelete).apply {
-                forEach {
-                    val gameDir = it.gameDirPath.toUri().toDocumentFile(context)
-                    if (gameDir?.isRawFile == true) {
-                        gameDir.deleteRecursively(context)
-                    }
+            gameDao.getByIds(idsDelete).onEach {
+                gameFileIndex.delete(it.gameDirPath)
+                val gameDir = it.gameDirPath.toUri().toDocumentFile(context)
+                if (gameDir?.isRawFile == true) {
+                    gameDir.deleteRecursively(context)
                 }
             }.let { gameDao.deleteAll(it) }
         }
@@ -141,6 +142,7 @@ class LocalRepositoryImpl(
                         else tryReceiveDirSize(dirPath)
                 )
             )
+            gameFileIndex.refresh(dirPath)
         }
 
     override suspend fun migrateIfNeeded() = withContext(Dispatchers.IO) {

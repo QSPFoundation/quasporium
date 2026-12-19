@@ -125,7 +125,8 @@ fun GameWebView(
                                     "/game_files/",
                                     ExternalStoragePathHandler(
                                         ctx,
-                                        component.gameDirUriBox
+                                        component.gameDirUriBox,
+                                        component.gameFileIndex
                                     )
                                 )
                                 .addPathHandler(

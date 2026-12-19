@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixnpunk.database.dao.SaveDao
 import com.pixnpunk.database.model.SaveEntity
+import com.pixnpunk.game.data.NoGameFileIndex
 import com.pixnpunk.game.data.TestGame
 import com.pixnpunk.game.data.engine.GameEngineInteractorImpl
 import com.pixnpunk.game.data.engine.jni.QspLegacyEngineBridgeImpl
@@ -98,11 +99,16 @@ internal class AutosaveTest {
         }
         engine = GameEngineInteractorImpl(
             lazy { QspLegacyEngineBridgeImpl(context) },
-            FileSystemProviderImpl(context),
+            FileSystemProviderImpl(context, NoGameFileIndex),
             NoAudio,
             logger
         )
-        saves = SaveGameInteractorImpl(context, FileSystemProviderImpl(context), NoSaves, engine)
+        saves = SaveGameInteractorImpl(
+            context,
+            FileSystemProviderImpl(context, NoGameFileIndex),
+            NoSaves,
+            engine
+        )
     }
 
     @After

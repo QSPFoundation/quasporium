@@ -40,6 +40,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:logger"))
     implementation(project(":core:database"))
+    implementation(project(":core:storage"))
 
     implementation(project(":features:game:domain"))
 

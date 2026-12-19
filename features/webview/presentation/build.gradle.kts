@@ -12,7 +12,7 @@ dependencies {
     api(libs.decompose.core)
 
     implementation(project(":core:common"))
-    implementation(project(":core:storage"))
+    api(project(":core:storage"))
     api(project(":core:dto"))
 
     api(project(":features:webview:domain"))
