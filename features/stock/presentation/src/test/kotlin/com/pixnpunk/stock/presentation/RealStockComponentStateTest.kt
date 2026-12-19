@@ -7,22 +7,26 @@ import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
 import com.arkivanov.mvikotlin.core.utils.isAssertOnMainThreadEnabled
 import com.pixnpunk.dto.SettingsEntity
 import com.pixnpunk.logger.AppLogger
+import com.pixnpunk.stock.domain.model.GamePreparation
 import com.pixnpunk.stock.domain.model.SearchTokenType
 import com.pixnpunk.stock.domain.model.SortBy
 import com.pixnpunk.stock.domain.model.SortOrder
 import com.pixnpunk.stock.domain.repository.LocalRepository
+import com.pixnpunk.stock.domain.repository.PreparationRepository
 import com.pixnpunk.stock.domain.repository.RemoteRepository
 import com.pixnpunk.stock.domain.usecase.DeleteLocalGameEntriesUseCase
 import com.pixnpunk.stock.domain.usecase.GetAuthorSuggestionUseCase
 import com.pixnpunk.stock.domain.usecase.GetLocalGameEntriesUseCase
 import com.pixnpunk.stock.domain.usecase.GetRemoteGameEntriesExcludingLocalUseCase
 import com.pixnpunk.stock.domain.usecase.GetTranslatorSuggestionUseCase
+import com.pixnpunk.stock.domain.usecase.ObservePreparingGamesUseCase
 import com.pixnpunk.stock.presentation.model.SearchTokenUI
 import com.pixnpunk.stock.presentation.mvi.StockExecutor
 import com.pixnpunk.stock.presentation.mvi.StockStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -42,6 +46,9 @@ class RealStockComponentStateTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val localRepository = unimplemented<LocalRepository>()
     private val remoteRepository = unimplemented<RemoteRepository>()
+    private val preparationRepository = object : PreparationRepository {
+        override fun observePreparingGames() = flowOf(emptyMap<String, GamePreparation>())
+    }
 
     private val appLogger = object : AppLogger {
         override fun recordBreadcrumb(message: String) = Unit
@@ -81,16 +88,24 @@ class RealStockComponentStateTest {
                 module {
                     factory {
                         StockExecutor(
-                            deleteLocalGameEntriesUseCase = DeleteLocalGameEntriesUseCase(localRepository),
+                            deleteLocalGameEntriesUseCase = DeleteLocalGameEntriesUseCase(
+                                localRepository
+                            ),
                             logger = appLogger,
                             mainContext = dispatcher,
                             ioContext = dispatcher
                         )
                     }
                     factory { GetLocalGameEntriesUseCase(localRepository) }
-                    factory { GetRemoteGameEntriesExcludingLocalUseCase(remoteRepository, localRepository) }
+                    factory {
+                        GetRemoteGameEntriesExcludingLocalUseCase(
+                            remoteRepository,
+                            localRepository
+                        )
+                    }
                     factory { GetAuthorSuggestionUseCase(remoteRepository) }
                     factory { GetTranslatorSuggestionUseCase(remoteRepository) }
+                    factory { ObservePreparingGamesUseCase(preparationRepository) }
                 }
             )
         }

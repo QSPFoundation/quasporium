@@ -51,4 +51,12 @@
     <string name="stock_filter_language_any">Любой язык</string>
     <string name="stock_try_again">Повторить</string>
     <string name="stock_unknown_error">Неизвестная ошибка</string>
+    <string name="stock_preparing_queued">Ожидает подготовки</string>
+    <string name="stock_preparing">Подготовка…</string>
+    <plurals name="stock_preparing_files">
+        <item quantity="one">Подготовка · найден %1$d файл</item>
+        <item quantity="few">Подготовка · найдено %1$d файла</item>
+        <item quantity="many">Подготовка · найдено %1$d файлов</item>
+        <item quantity="other">Подготовка · найдено %1$d файла</item>
+    </plurals>
 </resources>

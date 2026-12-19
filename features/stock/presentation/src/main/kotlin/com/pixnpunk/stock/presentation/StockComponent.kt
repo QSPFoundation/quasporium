@@ -3,6 +3,7 @@ package com.pixnpunk.stock.presentation
 import androidx.paging.PagingData
 import com.pixnpunk.dto.GameEntry
 import com.pixnpunk.dto.SettingsEntity
+import com.pixnpunk.stock.domain.model.GamePreparation
 import com.pixnpunk.stock.domain.model.SortBy
 import com.pixnpunk.stock.presentation.model.SearchTokenUI
 import com.pixnpunk.stock.presentation.mvi.StockStore
@@ -19,6 +20,7 @@ sealed interface StockComponent {
 
     val gameLocalPageFlow: Flow<PagingData<GameEntry>>
     val gameRemotePageFlow: Flow<PagingData<GameEntry>>
+    val gamePreparationFlow: Flow<Map<String, GamePreparation>>
 
     val authorSuggestionsFlow: Flow<List<String>>
     val translatorSuggestionsFlow: Flow<List<String>>

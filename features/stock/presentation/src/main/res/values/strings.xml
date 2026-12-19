@@ -47,4 +47,10 @@
     <string name="stock_filter_language_any">Any language</string>
     <string name="stock_try_again">Try again</string>
     <string name="stock_unknown_error">Unknown error</string>
+    <string name="stock_preparing_queued">Waiting to prepare</string>
+    <string name="stock_preparing">Preparing…</string>
+    <plurals name="stock_preparing_files">
+        <item quantity="one">Preparing · %1$d file found</item>
+        <item quantity="other">Preparing · %1$d files found</item>
+    </plurals>
 </resources>

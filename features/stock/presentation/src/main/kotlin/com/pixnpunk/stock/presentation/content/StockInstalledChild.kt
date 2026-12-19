@@ -38,6 +38,7 @@ fun StockInstalledChild(
     lazyPagingItems: LazyPagingItems<GameEntry>
 ) {
     val model by component.model.collectAsState()
+    val preparingGames by component.gamePreparationFlow.collectAsState(emptyMap())
 
     val isFirstLoad =
         lazyPagingItems.loadState.refresh is LoadState.Loading && lazyPagingItems.itemCount == 0
@@ -67,6 +68,7 @@ fun StockInstalledChild(
                         StockInstalledGameListItem(
                             gameEntry = gameEntry,
                             prefFormat = prefFormat,
+                            preparation = preparingGames[gameEntry.gameDirPath],
                             isSelected = model.selectedGameIds.contains(gameEntry.id),
                             deleteModeActive = model.isDeleteModeActive,
                             onClick = {

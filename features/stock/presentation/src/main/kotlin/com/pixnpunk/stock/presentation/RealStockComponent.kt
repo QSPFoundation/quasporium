@@ -9,12 +9,14 @@ import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import com.pixnpunk.dto.GameEntry
 import com.pixnpunk.dto.SettingsEntity
+import com.pixnpunk.stock.domain.model.GamePreparation
 import com.pixnpunk.stock.domain.model.SearchState
 import com.pixnpunk.stock.domain.model.SortBy
 import com.pixnpunk.stock.domain.usecase.GetAuthorSuggestionUseCase
 import com.pixnpunk.stock.domain.usecase.GetLocalGameEntriesUseCase
 import com.pixnpunk.stock.domain.usecase.GetRemoteGameEntriesExcludingLocalUseCase
 import com.pixnpunk.stock.domain.usecase.GetTranslatorSuggestionUseCase
+import com.pixnpunk.stock.domain.usecase.ObservePreparingGamesUseCase
 import com.pixnpunk.stock.presentation.model.SearchTokenUI
 import com.pixnpunk.stock.presentation.mvi.RealStockStore
 import com.pixnpunk.stock.presentation.mvi.StockStore
@@ -46,6 +48,7 @@ class RealStockComponent(
     private val getRemoteGameEntriesUseCase: GetRemoteGameEntriesExcludingLocalUseCase by inject()
     private val getAuthorSuggestionUseCase: GetAuthorSuggestionUseCase by inject()
     private val getTranslatorSuggestionUseCase: GetTranslatorSuggestionUseCase by inject()
+    private val observePreparingGamesUseCase: ObservePreparingGamesUseCase by inject()
 
     private val store = instanceKeeper.getStore {
         RealStockStore(
@@ -78,6 +81,9 @@ class RealStockComponent(
         searchStateFlow
             .flatMapLatest(getLocalGameEntriesUseCase::execute)
             .cachedIn(componentScope)
+
+    override val gamePreparationFlow: Flow<Map<String, GamePreparation>> =
+        observePreparingGamesUseCase.execute()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val authorSuggestionsFlow: Flow<List<String>> =
