@@ -50,7 +50,7 @@
     <string name="stock_preparing_queued">Waiting to prepare</string>
     <string name="stock_preparing">Preparing…</string>
     <plurals name="stock_preparing_files">
-        <item quantity="one">Preparing · %1$d file found</item>
-        <item quantity="other">Preparing · %1$d files found</item>
+        <item quantity="one">Preparing: %1$d file found</item>
+        <item quantity="other">Preparing: %1$d files found</item>
     </plurals>
 </resources>
