@@ -16,7 +16,11 @@ internal val JVM_TARGET = JvmTarget.JVM_17
 internal fun Project.configureKotlinAndroid(
     extension: ApplicationExtension
 ) = with(extension) {
-    compileSdk = libs.versionInt("compileSdk")
+    compileSdk {
+        version = release(libs.versionInt("compileSdk")) {
+            minorApiLevel = libs.versionInt("compileSdkMinor")
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versionInt("minSdk")
@@ -34,7 +38,11 @@ internal fun Project.configureKotlinAndroid(
 internal fun Project.configureKotlinAndroid(
     extension: LibraryExtension
 ) = with(extension) {
-    compileSdk = libs.versionInt("compileSdk")
+    compileSdk {
+        version = release(libs.versionInt("compileSdk")) {
+            minorApiLevel = libs.versionInt("compileSdkMinor")
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versionInt("minSdk")
