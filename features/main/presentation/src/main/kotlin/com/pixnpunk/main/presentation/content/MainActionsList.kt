@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.ExperimentalFlexBoxApi
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexDirection
 import androidx.compose.foundation.layout.FlexJustifyContent
@@ -36,7 +35,6 @@ import androidx.compose.ui.unit.takeOrElse
 import com.pixnpunk.main.presentation.model.MainUIState
 import com.pixnpunk.main.presentation.model.ParsedActionItem
 
-@OptIn(ExperimentalFlexBoxApi::class)
 @Composable
 fun MainContentActionsList(
     countActsVis: Int,
