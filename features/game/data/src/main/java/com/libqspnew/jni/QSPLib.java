@@ -144,7 +144,7 @@ public abstract class QSPLib {
     }
 
     static {
-        System.loadLibrary("qsp");
+        System.loadLibrary("qsp-596");
         // System.load("libqsp.so");
     }
 

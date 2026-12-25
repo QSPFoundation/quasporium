@@ -6,8 +6,8 @@ set(qsp596_gen "${CMAKE_CURRENT_BINARY_DIR}/qsp596-gen")
 
 foreach (file java_control.c com_libqsp_jni_QSPLib.h)
     file(READ "${qsp596_java}/${file}" content)
-    string(REPLACE "Java_com_libqsp_jni_" "Java_com_libqsp596_jni_" content "${content}")
-    string(REPLACE "com/libqsp/jni/" "com/libqsp596/jni/" content "${content}")
+    string(REPLACE "Java_com_libqsp_jni_" "Java_com_libqspnew_jni_" content "${content}")
+    string(REPLACE "com/libqsp/jni/" "com/libqspnew/jni/" content "${content}")
     file(CONFIGURE OUTPUT "${qsp596_gen}/${file}" CONTENT "${content}" @ONLY)
 endforeach ()
 
