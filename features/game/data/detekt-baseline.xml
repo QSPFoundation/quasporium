@@ -10,11 +10,14 @@
     <ID>EmptyFunctionBlock:GameEngineInteractorImplTest.kt$GameEngineInteractorImplTest.NoFiles${}</ID>
     <ID>MagicNumber:AudioPlayerInteractorImpl.kt$AudioPlayerInteractorImpl$100f</ID>
     <ID>MagicNumber:GameEngineInteractorImpl.kt$GameEngineInteractorImpl$500L</ID>
+    <ID>MagicNumber:QspNewEngineBridgeImpl.kt$QspNewEngineBridgeImpl$1_000_000L</ID>
     <ID>MagicNumber:QspEngineBridgeImpl.kt$QspEngineBridgeImpl$1_000_000L</ID>
     <ID>MagicNumber:QspLegacyEngineBridgeImpl.kt$QspLegacyEngineBridgeImpl$1_000_000L</ID>
     <ID>MagicNumber:QspLegacyEngineBridgeImpl.kt$QspLegacyEngineBridgeImpl$3</ID>
     <ID>ReturnCount:FileSystemProviderImpl.kt$FileSystemProviderImpl$override fun resolveRelative(path: String): VirtualFile?</ID>
     <ID>ReturnCount:GameEngineInteractorImpl.kt$GameEngineInteractorImpl$private suspend fun processCommand(command: EngineCommand)</ID>
+    <ID>ReturnCount:QspNewEngineBridgeImpl.kt$QspNewEngineBridgeImpl$private fun ListItem?.toRawItem(): RawItem?</ID>
+    <ID>ReturnCount:QspNewEngineBridgeImpl.kt$QspNewEngineBridgeImpl$private fun ObjectItem?.toObjectRawItem(): RawItem?</ID>
     <ID>ReturnCount:QspEngineBridgeImpl.kt$QspEngineBridgeImpl$private fun ListItem?.toRawItem(): RawItem?</ID>
     <ID>ReturnCount:QspEngineBridgeImpl.kt$QspEngineBridgeImpl$private fun ObjectItem?.toObjectRawItem(): RawItem?</ID>
     <ID>TooGenericExceptionCaught:GameEngineInteractorImpl.kt$GameEngineInteractorImpl$e: Exception</ID>
@@ -22,6 +25,7 @@
     <ID>TooManyFunctions:GameEngineInteractorImpl.kt$GameEngineInteractorImpl : GameEngineInteractorNativeEngineListener</ID>
     <ID>TooManyFunctions:NativeEngineBridge.kt$NativeEngineBridge</ID>
     <ID>TooManyFunctions:NativeEngineListener.kt$NativeEngineListener</ID>
+    <ID>TooManyFunctions:QspNewEngineBridgeImpl.kt$QspNewEngineBridgeImpl : QSPLibNativeEngineBridge</ID>
     <ID>TooManyFunctions:QspEngineBridgeImpl.kt$QspEngineBridgeImpl : QSPLibNativeEngineBridge</ID>
     <ID>TooManyFunctions:QspLegacyEngineBridgeImpl.kt$QspLegacyEngineBridgeImpl : QSPLegacyLibNativeEngineBridge</ID>
     <ID>UseCheckOrError:DocumentVirtualFile.kt$DocumentVirtualFile$throw IllegalStateException("Cannot open InputStream")</ID>

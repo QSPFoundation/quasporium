@@ -8,6 +8,7 @@ import com.pixnpunk.game.data.engine.jni.NativeEngineBridge
 import com.pixnpunk.game.data.engine.jni.NativeEngineListener
 import com.pixnpunk.game.data.engine.jni.QspEngineBridgeImpl
 import com.pixnpunk.game.data.engine.jni.QspLegacyEngineBridgeImpl
+import com.pixnpunk.game.data.engine.jni.QspNewEngineBridgeImpl
 import com.pixnpunk.game.data.model.RawItem
 import com.pixnpunk.game.data.vfs.VirtualFile
 import com.pixnpunk.game.data.vfs.impl.DirectVirtualFile
@@ -157,6 +158,11 @@ internal abstract class NativeEngineSmokeTest {
                 arrayOf(VirtualFile::class.java)
             ) { _, method, _ -> throw UnsupportedOperationException(method.name) } as VirtualFile
     }
+}
+
+@RunWith(AndroidJUnit4::class)
+internal class QspNewEngineSmokeTest : NativeEngineSmokeTest() {
+    override fun createBridge(): NativeEngineBridge = QspNewEngineBridgeImpl()
 }
 
 @RunWith(AndroidJUnit4::class)

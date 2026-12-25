@@ -1,7 +1,7 @@
 # Quasporium
 
 An Android player for [QSP](https://qsp.org) text games: browse the qsp.org catalogue, install
-games in one tap and play them with either of the two QSP engines.
+games in one tap and play them with any of the three QSP engines.
 
 <a href="https://play.google.com/store/apps/details?id=com.pixnpunk.quasporium">Get it on Google Play</a>
 
@@ -10,7 +10,7 @@ games in one tap and play them with either of the two QSP engines.
 - **Catalogue** of qsp.org: search by title, author and translator, sorting, language filter.
 - **One-tap install**: the game archive is downloaded and unpacked in the background.
 - **Your own games**: add a folder with a `.qsp` or `.gam` file from the device storage.
-- **Two engines**: QSP 5.9.5 ([qsp](https://github.com/QSPFoundation/qsp)) and QSP 5.7.0
+- **Three engines**: QSP 5.9.6 and 5.9.5 ([qsp](https://github.com/QSPFoundation/qsp)) and QSP 5.7.0
   ([qsp-legacy](https://github.com/QSPFoundation/qsp-legacy)). The engine is chosen globally or per game.
 - **Saves** with your own names, and progress restored if Android closes the app in the background.
 - **Per-game settings**: font and custom fonts, text size, text, link and background colours, image size.
@@ -95,7 +95,7 @@ Third-party components keep their own licenses:
 
 | Component | License |
 |---|---|
-| [qsp](https://github.com/QSPFoundation/qsp) (QSP 5.9.5 engine) | MPL-2.0, parts BSD-2-Clause and BSD-3-Clause |
+| [qsp](https://github.com/QSPFoundation/qsp) (QSP 5.9.6 and 5.9.5 engines) | MPL-2.0, parts BSD-2-Clause and BSD-3-Clause |
 | [qsp-legacy](https://github.com/QSPFoundation/qsp-legacy) (QSP 5.7.0 engine) | LGPL-2.1-or-later |
 | [Oniguruma](https://github.com/kkos/oniguruma) | BSD-2-Clause |
 | [7-Zip-JBinding-4Android](https://github.com/omicronapps/7-Zip-JBinding-4Android) | LGPL-2.1 with the unRAR license restriction |

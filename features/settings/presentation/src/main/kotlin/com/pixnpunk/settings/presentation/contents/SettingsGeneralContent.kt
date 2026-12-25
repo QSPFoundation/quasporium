@@ -112,8 +112,9 @@ fun SettingsGeneralContent(
             valueToText = {
                 AnnotatedString(
                     when (NativeLib.valueOf(it)) {
-                        NativeLib.QSPLEGACY -> legacyEngineLabel
+                        NativeLib.QSPNEW -> "5.9.6"
                         NativeLib.QSP -> "5.9.5"
+                        NativeLib.QSPLEGACY -> legacyEngineLabel
                     }
                 )
             },

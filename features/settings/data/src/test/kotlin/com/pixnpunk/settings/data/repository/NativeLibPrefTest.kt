@@ -8,6 +8,7 @@ class NativeLibPrefTest {
 
     @Test
     fun readsCurrentNames() {
+        assertEquals(NativeLib.QSPNEW, nativeLibFromPref("QSPNEW", NativeLib.QSPLEGACY))
         assertEquals(NativeLib.QSP, nativeLibFromPref("QSP", NativeLib.QSPLEGACY))
         assertEquals(NativeLib.QSPLEGACY, nativeLibFromPref("QSPLEGACY", NativeLib.QSP))
     }

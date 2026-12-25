@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
 project(qspbuild)
 
 include(FetchContent)
@@ -21,10 +21,22 @@ FetchContent_MakeAvailable(qsplegacy-external)
 
 FetchContent_Declare(qsp-external
         GIT_REPOSITORY https://github.com/QSPFoundation/qsp.git
-        GIT_TAG bc7e567c1241d9dec8fbdbefeada8eab424d2e3d
+        GIT_TAG 65bb5119a6fd6a31de7e12e8a73bfe1d5f0dd174
         GIT_PROGRESS true
         SUBBUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/qsp-download"
         SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/qsp-src"
         BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/qsp-build"
 )
 FetchContent_MakeAvailable(qsp-external)
+
+FetchContent_Declare(qsp596-external
+        GIT_REPOSITORY https://github.com/QSPFoundation/qsp.git
+        GIT_TAG 247edb8e33f04737fb2f4b649b1721c7fadd6098
+        GIT_PROGRESS true
+        SUBBUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/qsp596-download"
+        SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/qsp596-src"
+        BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/qsp596-build"
+        SOURCE_SUBDIR do-not-add
+)
+FetchContent_MakeAvailable(qsp596-external)
+include(qsp596.cmake)

@@ -18,9 +18,10 @@ body:
       label: Engine version
       description: Settings → Basic → Library version (globally or in the game's settings).
       options:
+        - 5.9.6 (by Byte)
         - 5.9.5 (by Byte)
         - 5.7.0 (by seedHarta)
-        - Both
+        - Several
     validations:
       required: true
   - type: textarea

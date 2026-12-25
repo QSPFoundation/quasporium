@@ -83,6 +83,7 @@ class GameActivity : AppCompatActivity() {
         val engine = when (
             rootComponent.settingsState.value.nativeLib
         ) {
+            NativeLib.QSPNEW -> "qsp-new"
             NativeLib.QSP -> "qsp"
             NativeLib.QSPLEGACY -> "qsp-legacy"
         }

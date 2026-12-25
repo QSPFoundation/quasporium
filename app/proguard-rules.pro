@@ -22,6 +22,7 @@
 
 -keep class org.ocpsoft.prettytime.i18n.** { *; }
 
+-keep class com.libqspnew.jni.** { *; }
 -keep class com.libqsp.jni.** { *; }
 -keep class com.libqsplegacy.jni.** { *; }
 

@@ -6,6 +6,7 @@ import com.pixnpunk.game.data.engine.GameEngineInteractorImpl
 import com.pixnpunk.game.data.engine.jni.NativeEngineBridge
 import com.pixnpunk.game.data.engine.jni.QspEngineBridgeImpl
 import com.pixnpunk.game.data.engine.jni.QspLegacyEngineBridgeImpl
+import com.pixnpunk.game.data.engine.jni.QspNewEngineBridgeImpl
 import com.pixnpunk.game.data.save.SaveGameInteractorImpl
 import com.pixnpunk.game.data.vfs.FileSystemProvider
 import com.pixnpunk.game.data.vfs.impl.FileSystemProviderImpl
@@ -23,6 +24,9 @@ val gameDataModule = module {
         bind<AudioPlayerInteractor>()
     } onClose { it?.close() }
 
+    single<NativeEngineBridge>(
+        named(NativeLib.QSPNEW)
+    ) { QspNewEngineBridgeImpl() }
     single<NativeEngineBridge>(
         named(NativeLib.QSP)
     ) { QspEngineBridgeImpl() }

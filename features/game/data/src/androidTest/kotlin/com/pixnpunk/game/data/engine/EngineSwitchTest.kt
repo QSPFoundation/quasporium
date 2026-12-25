@@ -8,6 +8,7 @@ import com.pixnpunk.game.data.TestGame
 import com.pixnpunk.game.data.engine.jni.NativeEngineBridge
 import com.pixnpunk.game.data.engine.jni.QspEngineBridgeImpl
 import com.pixnpunk.game.data.engine.jni.QspLegacyEngineBridgeImpl
+import com.pixnpunk.game.data.engine.jni.QspNewEngineBridgeImpl
 import com.pixnpunk.game.data.vfs.impl.FileSystemProviderImpl
 import com.pixnpunk.game.domain.model.EngineDialog
 import com.pixnpunk.game.domain.model.GameState
@@ -36,7 +37,8 @@ internal class EngineSwitchTest {
     private val errors = CopyOnWriteArrayList<Throwable>()
 
     private val legacy: NativeEngineBridge by lazy { QspLegacyEngineBridgeImpl(context) }
-    private val qsp: NativeEngineBridge by lazy { QspEngineBridgeImpl() }
+    private val qsp595: NativeEngineBridge by lazy { QspEngineBridgeImpl() }
+    private val qsp596: NativeEngineBridge by lazy { QspNewEngineBridgeImpl() }
 
     private var engine: GameEngineInteractorImpl? = null
 
@@ -143,7 +145,7 @@ internal class EngineSwitchTest {
         val second = plainGame(File(root, "second"))
 
         play("first game, 5.7.0", legacy, first, EXT_TEXT)
-        play("second game, 5.9.5", qsp, second, PLAIN_TEXT)
+        play("second game, 5.9.5", qsp595, second, PLAIN_TEXT)
         play("first game again, 5.7.0", legacy, first, EXT_TEXT)
     }
 
@@ -152,9 +154,20 @@ internal class EngineSwitchTest {
         val first = gameWithExtension(File(root, "first"), "inclib")
         val second = plainGame(File(root, "second"))
 
-        play("first game, 5.9.5", qsp, first, EXT_TEXT)
+        play("first game, 5.9.5", qsp595, first, EXT_TEXT)
         play("second game, 5.7.0", legacy, second, PLAIN_TEXT)
-        play("first game again, 5.9.5", qsp, first, EXT_TEXT)
+        play("first game again, 5.9.5", qsp595, first, EXT_TEXT)
+    }
+
+    @Test
+    fun bothQspVersionsKeepTheirExtensions() {
+        val first = gameWithExtension(File(root, "first"), "inclib")
+        val second = plainGame(File(root, "second"))
+
+        play("first game, 5.9.6", qsp596, first, EXT_TEXT)
+        play("first game, 5.9.5", qsp595, first, EXT_TEXT)
+        play("second game, 5.9.6", qsp596, second, PLAIN_TEXT)
+        play("first game again, 5.9.6", qsp596, first, EXT_TEXT)
     }
 
     @Test
