@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":core:storage"))
 
     api(project(":features:game:domain"))
+    api(project(":features:webview:presentation"))
 
     implementation(libs.coil.compose)
 

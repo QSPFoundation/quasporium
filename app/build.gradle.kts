@@ -125,6 +125,7 @@ dependencies {
 
     implementation(project(":features:webview:data"))
     implementation(project(":features:webview:domain"))
+    implementation(project(":features:webview:presentation"))
 
     implementation(project(":features:dialogs:presentation"))
 

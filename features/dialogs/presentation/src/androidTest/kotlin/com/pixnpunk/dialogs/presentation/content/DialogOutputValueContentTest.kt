@@ -20,6 +20,7 @@ class DialogOutputValueContentTest {
                 DialogOutputValueContent(
                     message = message,
                     isPlainText = isPlainText,
+                    webView = null,
                     isImage = false,
                     isMsg = true,
                     confirmLabel = "OK",

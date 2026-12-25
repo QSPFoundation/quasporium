@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -48,11 +50,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.pixnpunk.dialogs.presentation.R
+import com.pixnpunk.webview.presentation.GameWebView
+import com.pixnpunk.webview.presentation.WebViewComponent
 
 @Composable
 fun DialogOutputValueContent(
     message: String,
     isPlainText: Boolean,
+    webView: WebViewComponent?,
     isImage: Boolean,
     isMsg: Boolean,
     confirmLabel: String,
@@ -67,26 +72,12 @@ fun DialogOutputValueContent(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val annotatedMessage = remember(message, isPlainText) {
-                if (isPlainText) {
-                    AnnotatedString(message)
-                } else {
-                    AnnotatedString.fromHtml(
-                        message
-                            .replace("\r\n", "<br>")
-                            .replace("\n", "<br>")
-                            .replace("\r", "<br>")
-                    )
-                }
+            val messageModifier = Modifier.weight(1f, fill = false)
+            if (webView != null) {
+                WebMessage(webView, messageModifier)
+            } else {
+                TextMessage(message, isPlainText, messageModifier)
             }
-            Text(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .clearAndSetSemantics { contentDescription = annotatedMessage.text },
-                text = annotatedMessage,
-                style = MaterialTheme.typography.bodyMedium
-            )
             var isChecked by rememberSaveable { mutableStateOf(false) }
             if (checkboxLabel != null) {
                 Row(
@@ -181,5 +172,49 @@ fun DialogOutputValueContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TextMessage(
+    message: String,
+    isPlainText: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val annotatedMessage = remember(message, isPlainText) {
+        if (isPlainText) {
+            AnnotatedString(message)
+        } else {
+            AnnotatedString.fromHtml(
+                message
+                    .replace("\r\n", "<br>")
+                    .replace("\n", "<br>")
+                    .replace("\r", "<br>")
+            )
+        }
+    }
+    Text(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .clearAndSetSemantics { contentDescription = annotatedMessage.text },
+        text = annotatedMessage,
+        style = MaterialTheme.typography.bodyMedium
+    )
+}
+
+@Composable
+private fun WebMessage(
+    component: WebViewComponent,
+    modifier: Modifier = Modifier
+) {
+    val state by component.model.collectAsState()
+    if (state.htmlContentHash != 0) {
+        GameWebView(
+            component = component,
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium),
+            isHeightWrapped = true
+        )
     }
 }

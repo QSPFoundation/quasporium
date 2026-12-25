@@ -37,6 +37,7 @@ import com.pixnpunk.game.domain.model.GameId
 import com.pixnpunk.game.domain.model.GameState
 import com.pixnpunk.game.domain.model.InteractableItem
 import com.pixnpunk.game.domain.model.LibTypeDialog
+import com.pixnpunk.game.domain.model.LibUIConfig
 import com.pixnpunk.game.domain.model.ScriptState
 import com.pixnpunk.game.domain.model.VfsPath
 import com.pixnpunk.game.domain.model.WindowType
@@ -54,6 +55,8 @@ import com.pixnpunk.settings.domain.repository.SettingsRepository
 import com.pixnpunk.storage.DirUtil.isGameDirIsInternal
 import com.pixnpunk.storage.StoragePathUtil.getImageUriFromPath
 import com.pixnpunk.ui.ViewUtil.loadCustomFontFamily
+import com.pixnpunk.webview.presentation.RealWebViewComponent
+import com.pixnpunk.webview.presentation.WebViewComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -64,6 +67,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -157,6 +161,7 @@ class RealGameComponent(
                 componentContext = context,
                 settingsEntity = settingsState.value,
                 dialogsConfig = config,
+                messageWebView = if (config.isWebPage) messageWebView(context, config.outputValue) else null,
                 onCleanError = ::onCleanError,
                 inputValue = {
                     isAnswered = true
@@ -174,8 +179,10 @@ class RealGameComponent(
                     if (!isAnswered && dialogId != null) {
                         engineInteractor.submitCommand(EngineCommand.DismissDialog(dialogId))
                     }
-                    dialogNavigation.navigate {
-                        current -> current.takeUnless { it == config }
+                    dialogNavigation.navigate { current ->
+                        if (current != config) current
+                        else if (dialogId == null) engineState.value.activeDialog?.let(::engineDialogConfig)
+                        else null
                     }
                 }
             )
@@ -411,11 +418,31 @@ class RealGameComponent(
                 )
         }
 
+    private fun messageWebView(context: ComponentContext, message: String): WebViewComponent =
+        RealWebViewComponent(
+            componentContext = context.childContext("MessageWebViewComponent"),
+            htmlContentFlow = flowOf(message),
+            settingsStateFlow = settingsState,
+            engineSettingsStateFlow =
+                engineState.map { state ->
+                    ((state as? GameState.Running)?.uiConfig ?: LibUIConfig())
+                        .copy(isUseHtml = true, backImage = "")
+                }.distinctUntilChanged(),
+            isMessage = true,
+            gameDirUriBox = gameDirUriBox,
+            onExecValue = ::onExecValue,
+            onOpenLink = ::onOpenLink,
+            onOpenImage = ::onOpenImage
+        )
+
     private fun engineDialogConfig(active: ActiveDialog): DialogsConfig =
         when (val dialog = active.dialog) {
             is EngineDialog.Message ->
                 dialogConfig(LibTypeDialog.DIALOG_MESSAGE, dialog.text)
-                    .copy(isPlainText = !dialog.isHtml)
+                    .copy(
+                        isPlainText = !dialog.isHtml,
+                        isWebPage = dialog.isHtml && dialog.text.needsWebView()
+                    )
             is EngineDialog.Input -> dialogConfig(LibTypeDialog.DIALOG_INPUT_BOX, dialog.prompt)
             is EngineDialog.Picture -> dialogConfig(LibTypeDialog.DIALOG_PICTURE, dialog.imagePath.value)
             is EngineDialog.Error -> dialogConfig(LibTypeDialog.DIALOG_ERROR, dialog.details)

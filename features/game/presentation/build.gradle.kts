@@ -25,6 +25,7 @@ dependencies {
     api(project(":features:main:presentation"))
     api(project(":features:object:presentation"))
     api(project(":features:extra:presentation"))
+    implementation(project(":features:webview:presentation"))
 
     implementation(libs.androidx.compose.adaptive)
     api(libs.androidx.compose.adaptive.layout)

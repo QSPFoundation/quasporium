@@ -7,11 +7,13 @@ import com.pixnpunk.dto.GameEntry
 import com.pixnpunk.dto.InputState
 import com.pixnpunk.dto.OutputStateValue
 import com.pixnpunk.dto.SettingsEntity
+import com.pixnpunk.webview.presentation.WebViewComponent
 
 class RealDialogsComponent(
     private val componentContext: ComponentContext,
     override val dialogsConfig: DialogsConfig,
     override val settingsEntity: SettingsEntity,
+    override val messageWebView: WebViewComponent? = null,
     override val addNewEntry: (GameEntry) -> Unit = { },
     override val editEntry: (GameEntry) -> Unit = { },
     override val downloadNewEntry: (GameEntry) -> Unit = { },

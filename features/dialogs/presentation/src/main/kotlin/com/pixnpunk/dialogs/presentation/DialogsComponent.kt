@@ -6,10 +6,12 @@ import com.pixnpunk.dto.GameEntry
 import com.pixnpunk.dto.InputState
 import com.pixnpunk.dto.OutputStateValue
 import com.pixnpunk.dto.SettingsEntity
+import com.pixnpunk.webview.presentation.WebViewComponent
 
 sealed interface DialogsComponent {
     val dialogsConfig: DialogsConfig
     val settingsEntity: SettingsEntity
+    val messageWebView: WebViewComponent?
     val addNewEntry: (GameEntry) -> Unit
     val editEntry: (GameEntry) -> Unit
     val downloadNewEntry: (GameEntry) -> Unit

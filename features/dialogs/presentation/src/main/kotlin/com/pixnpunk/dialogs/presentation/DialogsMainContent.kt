@@ -112,6 +112,7 @@ fun DialogsMainContent(
                                 DialogOutputValueContent(
                                     message = config.outputValue,
                                     isPlainText = config.isPlainText,
+                                    webView = component.messageWebView,
                                     isImage = it == OutputState.OUTPUT_IMAGE,
                                     isMsg = it == OutputState.OUTPUT_SIMPLE_MSG,
                                     confirmLabel = stringResource(
