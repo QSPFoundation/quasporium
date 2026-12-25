@@ -137,10 +137,12 @@ internal class QspLegacyEngineBridgeImpl(
             executeCommand { execUserInput(true) }
         }
 
+    private fun isUseHtml() = getVarValues("USEHTML", 0)?.intValue != 0
+
     private fun loadUIConfiguration() =
         LibUIConfig(
             isNoSave = getVarValues("NOSAVE", 0)?.intValue != 0,
-            isUseHtml = getVarValues("USEHTML", 0)?.intValue != 0,
+            isUseHtml = isUseHtml(),
             isYesScrollMain = getVarValues("DISABLESCROLL", 0)?.intValue == 0,
             isYesScrollExtra = getVarValues("DISABLESCROLL", 0)?.intValue == 0,
             fontSize = getVarValues("FSIZE", 0)?.intValue ?: 0,
@@ -191,7 +193,7 @@ internal class QspLegacyEngineBridgeImpl(
     }
 
     override fun onShowMessage(message: String?) {
-        engineListener?.onShowMessage(message ?: return)
+        engineListener?.onShowMessage(message ?: return, isUseHtml())
     }
 
     override fun onShowImage(path: String?) {

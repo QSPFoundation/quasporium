@@ -17,7 +17,7 @@ internal interface NativeEngineListener {
 
     fun onSetTimer(msecs: Int)
 
-    fun onShowMessage(text: String)
+    fun onShowMessage(text: String, isHtml: Boolean)
     fun onShowImage(path: String)
     fun onInputBox(prompt: String): String
     fun onShowMenu(items: List<RawItem>): Int

@@ -138,7 +138,7 @@ internal abstract class NativeEngineSmokeTest {
         }
 
         override fun onSetTimer(msecs: Int) = Unit
-        override fun onShowMessage(text: String) = Unit
+        override fun onShowMessage(text: String, isHtml: Boolean) = Unit
         override fun onShowImage(path: String) = Unit
         override fun onInputBox(prompt: String) = ""
         override fun onShowMenu(items: List<RawItem>) = -1

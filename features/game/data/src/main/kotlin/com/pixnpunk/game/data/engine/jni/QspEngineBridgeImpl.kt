@@ -91,10 +91,12 @@ internal class QspEngineBridgeImpl : QSPLib(), NativeEngineBridge {
         executeCommand { execUserInput(true) }
     }
 
+    private fun isUseHtml() = getNumVarValue("USEHTML", 0) != 0L
+
     private fun loadUIConfiguration(isNewLoc: Boolean) =
         LibUIConfig(
             isNoSave = getNumVarValue("NOSAVE", 0) != 0L,
-            isUseHtml = getNumVarValue("USEHTML", 0) != 0L,
+            isUseHtml = isUseHtml(),
             isYesScrollMain = getNumVarValue("DISABLESCROLL", 0) == 0L && !isNewLoc,
             isYesScrollExtra = getNumVarValue("DISABLESCROLL", 0) == 0L,
             fontSize = getNumVarValue("FSIZE", 0).toInt(),
@@ -147,7 +149,7 @@ internal class QspEngineBridgeImpl : QSPLib(), NativeEngineBridge {
 
     override fun onShowMessage(text: String?) {
         val safeMessage = text ?: return
-        engineListener?.onShowMessage(safeMessage)
+        engineListener?.onShowMessage(safeMessage, isUseHtml())
     }
 
     override fun onShowImage(file: String?) {

@@ -364,7 +364,7 @@ class RealGameComponent(
     private fun dialogConfig(
         dialogState: LibTypeDialog,
         inputString: String = "",
-        inputListItems: List<InteractableItem> = emptyList()
+        inputListItems: List<InteractableItem> = emptyList(),
     ): DialogsConfig =
         when (dialogState) {
             LibTypeDialog.DIALOG_SAVEGAME ->
@@ -413,7 +413,9 @@ class RealGameComponent(
 
     private fun engineDialogConfig(active: ActiveDialog): DialogsConfig =
         when (val dialog = active.dialog) {
-            is EngineDialog.Message -> dialogConfig(LibTypeDialog.DIALOG_MESSAGE, dialog.text)
+            is EngineDialog.Message ->
+                dialogConfig(LibTypeDialog.DIALOG_MESSAGE, dialog.text)
+                    .copy(isPlainText = !dialog.isHtml)
             is EngineDialog.Input -> dialogConfig(LibTypeDialog.DIALOG_INPUT_BOX, dialog.prompt)
             is EngineDialog.Picture -> dialogConfig(LibTypeDialog.DIALOG_PICTURE, dialog.imagePath.value)
             is EngineDialog.Error -> dialogConfig(LibTypeDialog.DIALOG_ERROR, dialog.details)

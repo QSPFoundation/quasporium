@@ -61,8 +61,8 @@ class GameEngineInteractorImplTest {
                     log += "input2=" + engineListener.onInputBox("2")
                 }
                 ACTION_TWO_MESSAGES -> {
-                    engineListener.onShowMessage("hi")
-                    engineListener.onShowMessage("hi")
+                    engineListener.onShowMessage("hi", isHtml = true)
+                    engineListener.onShowMessage("hi", isHtml = true)
                     log += "messagesDone"
                 }
                 ACTION_FAILING -> throw IllegalStateException("native call failed")
@@ -274,7 +274,7 @@ class GameEngineInteractorImplTest {
 
         engine.submitCommand(EngineCommand.DismissDialog(firstId))
         assertTrue(waitUntil { engine.state.value.activeDialog.let { it != null && it.id != firstId } })
-        assertEquals(EngineDialog.Message("hi"), engine.state.value.activeDialog?.dialog)
+        assertEquals(EngineDialog.Message("hi", isHtml = true), engine.state.value.activeDialog?.dialog)
 
         engine.submitCommand(EngineCommand.DismissDialog(engine.dialogId()))
 

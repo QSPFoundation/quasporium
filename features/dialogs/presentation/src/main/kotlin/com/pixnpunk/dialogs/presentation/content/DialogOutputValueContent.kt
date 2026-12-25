@@ -52,6 +52,7 @@ import com.pixnpunk.dialogs.presentation.R
 @Composable
 fun DialogOutputValueContent(
     message: String,
+    isPlainText: Boolean,
     isImage: Boolean,
     isMsg: Boolean,
     confirmLabel: String,
@@ -66,13 +67,17 @@ fun DialogOutputValueContent(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val annotatedMessage = remember(message) {
-                AnnotatedString.fromHtml(
-                    message
-                        .replace("\r\n", "<br>")
-                        .replace("\n", "<br>")
-                        .replace("\r", "<br>")
-                )
+            val annotatedMessage = remember(message, isPlainText) {
+                if (isPlainText) {
+                    AnnotatedString(message)
+                } else {
+                    AnnotatedString.fromHtml(
+                        message
+                            .replace("\r\n", "<br>")
+                            .replace("\n", "<br>")
+                            .replace("\r", "<br>")
+                    )
+                }
             }
             Text(
                 modifier = Modifier

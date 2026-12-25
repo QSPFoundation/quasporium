@@ -111,6 +111,7 @@ fun DialogsMainContent(
                             config.outputValue.isNotBlank() -> {
                                 DialogOutputValueContent(
                                     message = config.outputValue,
+                                    isPlainText = config.isPlainText,
                                     isImage = it == OutputState.OUTPUT_IMAGE,
                                     isMsg = it == OutputState.OUTPUT_SIMPLE_MSG,
                                     confirmLabel = stringResource(

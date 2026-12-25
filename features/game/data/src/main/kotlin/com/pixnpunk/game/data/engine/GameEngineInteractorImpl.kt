@@ -384,7 +384,8 @@ internal class GameEngineInteractorImpl(
 
     override fun onError(details: String) = showBlockingDialog(EngineDialog.Error(details))
 
-    override fun onShowMessage(text: String) = showBlockingDialog(EngineDialog.Message(text))
+    override fun onShowMessage(text: String, isHtml: Boolean) =
+        showBlockingDialog(EngineDialog.Message(text, isHtml))
 
     override fun onShowImage(path: String): Unit = showBlockingDialog(
         EngineDialog.Picture(resolveVfs(path) ?: return)

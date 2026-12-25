@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 data class DialogsConfig(
     val dialogsState: DialogsState,
     val outputValue: String = "",
+    val isPlainText: Boolean = false,
     val outputState: OutputState? = null,
     val inputState: InputState? = null,
     val colorPickerState: ColorPickerState? = null,
