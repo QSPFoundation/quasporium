@@ -3,6 +3,7 @@ package com.pixnpunk.webview.presentation
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,7 +25,8 @@ import kotlin.math.roundToInt
 fun GameWebView(
     component: WebViewComponent,
     modifier: Modifier = Modifier,
-    bottomInset: Dp = 0.dp
+    bottomInset: Dp = 0.dp,
+    isHeightWrapped: Boolean = false
 ) {
     val state by component.model.collectAsState()
     var rendererCrashes by remember { mutableIntStateOf(0) }
@@ -93,7 +95,10 @@ fun GameWebView(
                     }
                 }.apply {
                     setBackgroundColor(state.htmlConfig.backColor)
-                    layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+                    layoutParams = ViewGroup.LayoutParams(
+                        MATCH_PARENT,
+                        if (isHeightWrapped) WRAP_CONTENT else MATCH_PARENT
+                    )
 
                     settings.apply {
                         allowFileAccess = false

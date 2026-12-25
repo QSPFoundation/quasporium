@@ -69,4 +69,47 @@ class GameHtmlTest {
         assertNull(document.selectFirst("a.$IMAGE_LINK_CLASS"))
         assertEquals(3, document.select("img").size)
     }
+
+    private fun messageStyles(html: String, isAutoWidth: Boolean = true): List<String> =
+        body(html).body().run {
+            fitImagesToMessage(isAutoWidth)
+            select("img").map { it.attr("style") }
+        }
+
+    @Test
+    fun `images of a table row share the width of the message`() {
+        val styles = messageStyles(
+            """<table><tr><th><img src="l.png" style="max-width: 100%;"></th><th>text</th>""" +
+                """<th><img src="r.png"></th></tr></table>"""
+        )
+
+        assertEquals(
+            listOf(
+                "max-width: 100%; content-visibility: visible; max-width: calc((100vw - 1em) / 2);",
+                "content-visibility: visible; max-width: calc((100vw - 1em) / 2);"
+            ),
+            styles
+        )
+    }
+
+    @Test
+    fun `images of nested rows share the width of the outer row`() {
+        val row = """<table><tr><td><img src="a.png"></td><td><img src="b.png"></td></tr></table>"""
+
+        val styles = messageStyles("<table><tr><td>$row</td><td>$row</td></tr></table>")
+
+        assertEquals(List(4) { "content-visibility: visible; max-width: calc((100vw - 1em) / 4);" }, styles)
+    }
+
+    @Test
+    fun `message images outside tables or with a chosen width keep it`() {
+        val style = "max-width: 100%;"
+        val expected = listOf("$style content-visibility: visible;")
+
+        assertEquals(expected, messageStyles("""<img src="a.png" style="$style">"""))
+        assertEquals(
+            expected,
+            messageStyles("""<table><tr><td><img src="a.png" style="$style"></td></tr></table>""", isAutoWidth = false)
+        )
+    }
 }

@@ -30,3 +30,14 @@ internal fun Element.linkImagesToFullscreen() =
             )
         }
     }
+
+internal fun Element.fitImagesToMessage(isAutoWidth: Boolean) =
+    select("img").forEach { img ->
+        val imagesInRow = img.parents()
+            .filter { it.normalName() == "tr" }
+            .fold(1) { count, row -> count * row.children().count { it.selectFirst("img") != null } }
+        val maxWidth =
+            if (isAutoWidth && img.closest("tr") != null) " max-width: calc((100vw - 1em) / $imagesInRow);" else ""
+
+        img.attr("style", "${img.attr("style")} content-visibility: visible;$maxWidth".trim())
+    }

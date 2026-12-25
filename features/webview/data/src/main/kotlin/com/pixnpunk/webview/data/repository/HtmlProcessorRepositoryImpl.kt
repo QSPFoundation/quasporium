@@ -60,6 +60,7 @@ class HtmlProcessorRepositoryImpl(
         } else {
             document.body().apply {
                 handleImagesInHtml(config)
+                if (config.isMessage) fitImagesToMessage(isAutoWidth = config.isAutoWidthImage)
                 handleVideosInHtml(config)
                 if (config.isUseFullscreenImages) linkImagesToFullscreen()
             }

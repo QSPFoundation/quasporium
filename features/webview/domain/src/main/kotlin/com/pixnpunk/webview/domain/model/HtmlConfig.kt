@@ -29,5 +29,7 @@ data class HtmlConfig(
     @Transient
     val isAutoscroll: Boolean = true,
     @Transient
-    val isUseHtml: Boolean = false
+    val isUseHtml: Boolean = false,
+    @Transient
+    val isMessage: Boolean = false
 )

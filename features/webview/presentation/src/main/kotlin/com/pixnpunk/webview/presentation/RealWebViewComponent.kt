@@ -27,6 +27,7 @@ class RealWebViewComponent(
     private val settingsStateFlow: StateFlow<SettingsEntity>,
     private val engineSettingsStateFlow: Flow<LibUIConfig>,
     private val isMainComponent: Boolean = false,
+    private val isMessage: Boolean = false,
     override val gameDirUriBox: String,
     override val onExecValue: (String) -> Unit,
     override val onOpenLink: (String) -> Unit,
@@ -80,8 +81,12 @@ class RealWebViewComponent(
                     libSet.linkColor.takeIf { !appSet.isLinkColorOverride && it != 0 }
                         ?: appSet.linkColor,
                 isAutoscroll =
-                    if (isMainComponent) libSet.isYesScrollMain
-                    else libSet.isYesScrollExtra
+                    when {
+                        isMessage -> false
+                        isMainComponent -> libSet.isYesScrollMain
+                        else -> libSet.isYesScrollExtra
+                    },
+                isMessage = isMessage
             )
         }.distinctUntilChanged()
 
