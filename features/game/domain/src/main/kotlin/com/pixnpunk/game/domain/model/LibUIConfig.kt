@@ -11,5 +11,6 @@ data class LibUIConfig(
     val fontSize: Int = 0,
     val backColor: Int = 0,
     val fontColor: Int = 0,
-    val linkColor: Int = 0
+    val linkColor: Int = 0,
+    val backImage: String = ""
 )

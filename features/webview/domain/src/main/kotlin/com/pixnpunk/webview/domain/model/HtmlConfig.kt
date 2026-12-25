@@ -24,6 +24,8 @@ data class HtmlConfig(
 
     val isVideoMute: Boolean = true,
 
+    val backImagePath: String = "",
+
     @Transient
     val isAutoscroll: Boolean = true,
     @Transient

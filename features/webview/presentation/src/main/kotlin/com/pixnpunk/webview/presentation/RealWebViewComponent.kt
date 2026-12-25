@@ -75,6 +75,7 @@ class RealWebViewComponent(
                 backColor =
                     libSet.backColor.takeIf { !appSet.isBackColorOverride && it != 0 }
                         ?: appSet.backColor,
+                backImagePath = libSet.backImage,
                 linkColor =
                     libSet.linkColor.takeIf { !appSet.isLinkColorOverride && it != 0 }
                         ?: appSet.linkColor,

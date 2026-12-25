@@ -145,6 +145,7 @@ internal class QspLegacyEngineBridgeImpl(
             isYesScrollExtra = getVarValues("DISABLESCROLL", 0)?.intValue == 0,
             fontSize = getVarValues("FSIZE", 0)?.intValue ?: 0,
             backColor = getVarValues("BCOLOR", 0)?.intValue ?: 0,
+            backImage = getVarValues("BACKIMAGE", 0)?.stringValue ?: "",
             fontColor = getVarValues("FCOLOR", 0)?.intValue ?: 0,
             linkColor = getVarValues("LCOLOR", 0)?.intValue ?: 0
         )

@@ -8,6 +8,7 @@
 
         :root {
             --qsp-bg-color: QSPBACKCOLOR;
+            --qsp-bg-image: QSPBACKIMAGE;
             --qsp-text-color: QSPTEXTCOLOR;
             --qsp-link-color: QSPLINKCOLOR;
             --qsp-font-size: QSPFONTSIZE;
@@ -25,6 +26,21 @@
           font-family: var(--qsp-font-style);
           overflow-wrap: break-word;
           word-wrap: break-word;
+        }
+
+        body::before {
+          content: "";
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          z-index: -1;
+          pointer-events: none;
+          background-image: var(--qsp-bg-image);
+          background-repeat: no-repeat;
+          background-position: center center;
+          background-size: cover;
         }
 
         body.qsp-plain { white-space: pre-wrap; }

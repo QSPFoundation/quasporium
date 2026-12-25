@@ -103,6 +103,7 @@ internal class QspNewEngineBridgeImpl : QSPLib(), NativeEngineBridge {
             isYesScrollExtra = getNumVarValue("DISABLESCROLL", 0) == 0L,
             fontSize = getNumVarValue("FSIZE", 0).toInt(),
             backColor = getNumVarValue("BCOLOR", 0).toInt(),
+            backImage = getStrVarValue("BACKIMAGE", 0) ?: "",
             fontColor = getNumVarValue("FCOLOR", 0).toInt(),
             linkColor = getNumVarValue("LCOLOR", 0).toInt(),
         )
