@@ -23,7 +23,7 @@
     <string name="font_color_switch_summary">Specify text color</string>
     <string name="back_color_switch_summary">Specify background color</string>
     <string name="link_color_switch_summary">Specify link color</string>
-    <string name="general_button_title">Basic</string>
+    <string name="general_button_title">General</string>
     <string name="pictures_button_title">Pictures</string>
     <string name="audio_button_title">Audio</string>
     <string name="about_button_title">About app</string>
