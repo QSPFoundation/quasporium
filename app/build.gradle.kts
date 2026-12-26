@@ -20,8 +20,8 @@ android {
 
     defaultConfig {
         applicationId = "com.pixnpunk.quasporium"
-        versionCode = 30140901
-        versionName = "1.14.5"
+        versionCode = 30150001
+        versionName = "1.15.0-beta1"
     }
 
     buildTypes {
