@@ -102,6 +102,48 @@ internal abstract class NativeEngineSmokeTest {
         assertEquals(false, bridge.loadGame(DirectVirtualFile(game), isGame = true))
     }
 
+    @Test
+    fun readsGameColorsWithRedInTheLowByte() {
+        val config = uiConfigAfter(
+            "bcolor = rgb(255, 128, 0) & fcolor = rgb(0, 155, 168) & lcolor = rgb(10, 20, 30)"
+        )
+
+        assertColor("BCOLOR", 0xFFFF8000, config.backColor)
+        assertColor("FCOLOR", 0xFF009BA8, config.fontColor)
+        assertColor("LCOLOR", 0xFF0A141E, config.linkColor)
+    }
+
+    @Test
+    fun readsGameColorsSetAsPlainNumbersAsOpaque() {
+        val config = uiConfigAfter("bcolor = 33023 & fcolor = 11049728 & lcolor = 1971210")
+
+        assertColor("BCOLOR", 0xFFFF8000, config.backColor)
+        assertColor("FCOLOR", 0xFF009BA8, config.fontColor)
+        assertColor("LCOLOR", 0xFF0A141E, config.linkColor)
+    }
+
+    @Test
+    fun keepsZeroForColorsTheGameDoesNotSet() {
+        val config = uiConfigAfter("bcolor = 0")
+
+        assertEquals(0, config.backColor)
+        assertEquals(0, config.fontColor)
+        assertEquals(0, config.linkColor)
+    }
+
+    private fun uiConfigAfter(code: String): LibUIConfig = runBlocking {
+        val game = File(dir, "game.qsp").apply { writeBytes(TestGame.bytes) }
+
+        assertTrue(listener.failure(), bridge.loadGame(DirectVirtualFile(game), isGame = true))
+        assertTrue(listener.failure(), bridge.restartGame())
+        assertTrue(listener.failure(), bridge.executeString(code))
+        assertEquals(emptyList<String>(), listener.errors)
+        listener.uiConfig
+    }
+
+    private fun assertColor(name: String, expectedArgb: Long, actual: Int) =
+        assertEquals(name, "%08X".format(expectedArgb), "%08X".format(actual))
+
     protected suspend fun loadFromMemory(data: ByteArray): Boolean =
         bridge.loadGame(InMemoryFile(data), isGame = true)
 
@@ -117,6 +159,7 @@ internal abstract class NativeEngineSmokeTest {
 
     protected class RecordingListener : NativeEngineListener {
         var mainDesc = ""
+        var uiConfig = LibUIConfig()
         var actions: List<RawItem> = emptyList()
         val errors = mutableListOf<String>()
 
@@ -130,6 +173,7 @@ internal abstract class NativeEngineSmokeTest {
             objects: List<RawItem>
         ) {
             this.mainDesc = mainDesc
+            this.uiConfig = uiConfig
             this.actions = actions
         }
 

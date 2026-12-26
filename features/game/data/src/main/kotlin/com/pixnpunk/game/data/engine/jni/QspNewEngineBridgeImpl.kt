@@ -1,6 +1,7 @@
 package com.pixnpunk.game.data.engine.jni
 
 import com.libqspnew.jni.QSPLib
+import com.pixnpunk.common.ColorUtil.toARGB
 import com.pixnpunk.game.data.model.RawItem
 import com.pixnpunk.game.data.vfs.VirtualFile
 import com.pixnpunk.game.domain.model.LibUIConfig
@@ -104,10 +105,10 @@ internal class QspNewEngineBridgeImpl : QSPLib(), NativeEngineBridge {
             isYesScrollMain = getNumVarValue("DISABLESCROLL", 0) == 0L && !isNewLoc,
             isYesScrollExtra = getNumVarValue("DISABLESCROLL", 0) == 0L,
             fontSize = getNumVarValue("FSIZE", 0).toInt(),
-            backColor = getNumVarValue("BCOLOR", 0).toInt(),
+            backColor = getNumVarValue("BCOLOR", 0).toInt().toARGB(),
             backImage = getStrVarValue("BACKIMAGE", 0) ?: "",
-            fontColor = getNumVarValue("FCOLOR", 0).toInt(),
-            linkColor = getNumVarValue("LCOLOR", 0).toInt(),
+            fontColor = getNumVarValue("FCOLOR", 0).toInt().toARGB(),
+            linkColor = getNumVarValue("LCOLOR", 0).toInt().toARGB(),
         )
 
     override fun onRefreshInt(isForced: Boolean, isNewLoc: Boolean) {

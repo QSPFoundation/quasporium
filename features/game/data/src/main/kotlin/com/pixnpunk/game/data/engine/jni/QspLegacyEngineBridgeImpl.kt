@@ -3,6 +3,7 @@ package com.pixnpunk.game.data.engine.jni
 import android.content.Context
 import androidx.core.net.toUri
 import com.libqsplegacy.jni.QSPLegacyLib
+import com.pixnpunk.common.ColorUtil.toARGB
 import com.pixnpunk.game.data.model.RawItem
 import com.pixnpunk.game.data.vfs.VirtualFile
 import com.pixnpunk.game.data.vfs.impl.DirectVirtualFile
@@ -146,10 +147,10 @@ internal class QspLegacyEngineBridgeImpl(
             isYesScrollMain = getVarValues("DISABLESCROLL", 0)?.intValue == 0,
             isYesScrollExtra = getVarValues("DISABLESCROLL", 0)?.intValue == 0,
             fontSize = getVarValues("FSIZE", 0)?.intValue ?: 0,
-            backColor = getVarValues("BCOLOR", 0)?.intValue ?: 0,
+            backColor = getVarValues("BCOLOR", 0)?.intValue?.toARGB() ?: 0,
             backImage = getVarValues("BACKIMAGE", 0)?.stringValue ?: "",
-            fontColor = getVarValues("FCOLOR", 0)?.intValue ?: 0,
-            linkColor = getVarValues("LCOLOR", 0)?.intValue ?: 0
+            fontColor = getVarValues("FCOLOR", 0)?.intValue?.toARGB() ?: 0,
+            linkColor = getVarValues("LCOLOR", 0)?.intValue?.toARGB() ?: 0
         )
 
     override fun onRefreshInt(isRedraw: Boolean) {
