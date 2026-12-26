@@ -202,6 +202,28 @@ class InstallGameWorkerTest {
     }
 
     @Test
+    fun usesTheNestedFolderOfTheGame() = runBlocking {
+        serve(
+            "game.zip",
+            zip(
+                mapOf(
+                    "Игра/lib/lib.qsp" to byteArrayOf(1),
+                    "Игра/game.qsp" to byteArrayOf(2),
+                    "Игра/back.jpg" to byteArrayOf(3)
+                )
+            )
+        )
+
+        val result = worker().doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertEquals(
+            listOf(File(gameDir, "Игра")),
+            repository.inserted.map { File(it.gameDirPath.toUri().path!!) }
+        )
+    }
+
+    @Test
     fun installsAGameFileWithoutUnpacking() = runBlocking {
         val game = "game".toByteArray()
         serve("game.qsp", game)

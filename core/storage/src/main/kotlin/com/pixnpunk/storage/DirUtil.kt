@@ -11,17 +11,16 @@ import androidx.documentfile.provider.DocumentFile
 import com.anggrayudi.storage.file.DocumentFileCompat.fromUri
 import com.anggrayudi.storage.file.MimeType
 import com.anggrayudi.storage.file.StorageId
-import com.anggrayudi.storage.file.findParent
 import com.anggrayudi.storage.file.getStorageId
 import com.pixnpunk.logger.AppLogger
 import com.pixnpunk.storage.FileUtil.isWritableDir
+import com.pixnpunk.storage.FileUtil.parentDir
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.toList
@@ -54,6 +53,14 @@ object DirUtil : KoinComponent {
         return 0
     }
 
+    internal fun <T> List<T>.singleShallowest(
+        path: (T) -> String
+    ): T? =
+        distinctBy(path)
+            .groupBy { dir -> path(dir)
+                .trimEnd('/').count { it == '/' }
+            }.minByOrNull { it.key }?.value?.singleOrNull()
+
     @OptIn(ExperimentalContracts::class)
     suspend fun receiveGameDirFromFile(rootDirPath: String): DocumentFile? {
         val gameDir = fromUri(get(), rootDirPath.toUri())
@@ -63,7 +70,9 @@ object DirUtil : KoinComponent {
             rootTreeUri = gameDir.uri,
             allowedMimeTypes = setOf(MimeType.BINARY_FILE),
             nameRegex = Regex(".*\\.(qsp|gam)$", RegexOption.IGNORE_CASE)
-        ).firstOrNull()?.let { fromUri(get(), it.toUri())?.findParent(get()) }
+        ).toList()
+            .mapNotNull { fromUri(get(), it.toUri())?.parentDir() }
+            .singleShallowest { it.uri.path.orEmpty() }
     }
 
     @OptIn(ExperimentalContracts::class)

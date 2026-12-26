@@ -6,7 +6,6 @@ import com.anggrayudi.storage.extension.openInputStream
 import com.anggrayudi.storage.extension.openOutputStream
 import com.anggrayudi.storage.file.CreateMode
 import com.anggrayudi.storage.file.child
-import com.anggrayudi.storage.file.findParent
 import com.anggrayudi.storage.file.forceDelete
 import com.anggrayudi.storage.file.getAbsolutePath
 import com.anggrayudi.storage.file.isWritable
@@ -15,6 +14,7 @@ import com.anggrayudi.storage.file.makeFolder
 import com.pixnpunk.game.data.vfs.VirtualFile
 import com.pixnpunk.game.data.vfs.VirtualFileStream
 import com.pixnpunk.game.domain.model.VfsPath
+import com.pixnpunk.storage.FileUtil.parentDir
 
 internal class DocumentVirtualFile(
     private val context: Context,
@@ -48,7 +48,7 @@ internal class DocumentVirtualFile(
     override fun getParent(): VirtualFile? =
         DocumentVirtualFile(
             context,
-            docFile.findParent(context) ?: return null
+            docFile.parentDir(context) ?: return null
         )
 
     override fun makeDir(name: String): VirtualFile? =

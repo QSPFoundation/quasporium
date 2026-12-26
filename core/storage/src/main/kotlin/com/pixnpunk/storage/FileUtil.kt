@@ -1,19 +1,21 @@
 package com.pixnpunk.storage
 
+import android.content.ContentResolver
 import android.content.Context
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
-import com.anggrayudi.storage.extension.toDocumentFile
 import com.anggrayudi.storage.file.CreateMode
 import com.anggrayudi.storage.file.DocumentFileCompat.fromUri
 import com.anggrayudi.storage.file.MimeType
 import com.anggrayudi.storage.file.baseName
+import com.anggrayudi.storage.file.findParent
 import com.anggrayudi.storage.file.fullName
 import com.anggrayudi.storage.file.getRelativePath
 import com.anggrayudi.storage.file.isWritable
 import com.anggrayudi.storage.file.makeFile
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import java.io.File
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
@@ -39,6 +41,14 @@ object FileUtil : KoinComponent {
         return this.exists() && this.isDirectory && this.isWritable(context)
     }
 
+    fun String.toLocalFile(): File? =
+        toUri().takeIf { it.scheme == ContentResolver.SCHEME_FILE }?.path?.let(::File)
+
+    fun DocumentFile.parentDir(context: Context = get()): DocumentFile? {
+        val file = uri.toString().toLocalFile() ?: return findParent(context)
+        return file.parentFile?.takeIf { it.isDirectory }?.let(DocumentFile::fromFile)
+    }
+
     fun String.receiveBaseName() =
         fromUri(get(), this.toUri())?.baseName ?: ""
 
@@ -49,14 +59,6 @@ object FileUtil : KoinComponent {
         fromUri(get(), this.toUri())?.let {
             "${it.getRelativePath(get())}/${it.baseName}"
         } ?: ""
-
-    fun String.receiveFileRelPath() =
-        fromUri(get(), this.toUri())?.let {
-            "${it.getRelativePath(get())}/${it.fullName}"
-        } ?: ""
-
-    fun String.removeFileByPath() =
-        this.toUri().toDocumentFile(get())?.delete() ?: false
 
     @OptIn(ExperimentalContracts::class)
     fun createSpecialFiles(dirPath: String) {
