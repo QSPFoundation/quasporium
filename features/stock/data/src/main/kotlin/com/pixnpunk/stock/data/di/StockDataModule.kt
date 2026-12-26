@@ -4,6 +4,7 @@ import androidx.work.WorkManager
 import com.pixnpunk.network.downloadsHttpClient
 import com.pixnpunk.stock.data.download.GameDownloader
 import com.pixnpunk.stock.data.repository.LocalRepositoryImpl
+import com.pixnpunk.stock.data.repository.NestedGameFoldersMigration
 import com.pixnpunk.stock.data.repository.PreparationRepositoryImpl
 import com.pixnpunk.stock.data.repository.RemoteRepositoryImpl
 import com.pixnpunk.stock.data.workers.InstallGameWorker
@@ -26,6 +27,8 @@ val stockDataModule = module {
     singleOf(::PreparationRepositoryImpl) {
         bind<PreparationRepository>()
     }
+
+    singleOf(::NestedGameFoldersMigration)
 
     singleOf(::LocalRepositoryImpl) {
         bind<LocalRepository>()

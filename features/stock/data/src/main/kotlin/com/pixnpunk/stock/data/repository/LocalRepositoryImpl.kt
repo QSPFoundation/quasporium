@@ -34,7 +34,8 @@ class LocalRepositoryImpl(
     private val context: Context,
     private val gameDao: GameDao,
     private val gameFileIndex: GameFileIndex,
-    private val gamePreparations: PreparationRepositoryImpl
+    private val gamePreparations: PreparationRepositoryImpl,
+    private val nestedGameFolders: NestedGameFoldersMigration
 ) : LocalRepository {
 
     private val prefs by lazy {
@@ -141,6 +142,7 @@ class LocalRepositoryImpl(
 
     override suspend fun migrateIfNeeded() = withContext(Dispatchers.IO) {
         if (prefs.getBoolean("is_game_folders_migrated_v1", false)) {
+            nestedGameFolders.migrateIfNeeded()
             return@withContext
         }
 
@@ -196,5 +198,6 @@ class LocalRepositoryImpl(
         if (!hasFailures) {
             prefs.edit { putBoolean("is_game_folders_migrated_v1", true) }
         }
+        nestedGameFolders.migrateIfNeeded()
     }
 }
