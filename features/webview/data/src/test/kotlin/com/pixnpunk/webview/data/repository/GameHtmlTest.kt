@@ -112,4 +112,30 @@ class GameHtmlTest {
             messageStyles("""<table><tr><td><img src="a.png" style="$style"></td></tr></table>""", isAutoWidth = false)
         )
     }
+
+    @Test
+    fun `background path becomes a css url`() {
+        val images = mapOf(
+            "" to "none",
+            " " to "none",
+            "back.jpg" to "url('back.jpg')",
+            "content/фон 1 (2).png" to "url('content/фон 1 (2).png')",
+            "content\\back.jpg" to "url('content/back.jpg')",
+            "it's.png" to "url('it%27s.png')",
+            "a\r\nb.png" to "url('a%0D%0Ab.png')"
+        )
+
+        for ((path, expected) in images) {
+            assertEquals(expected, path.toCssImage())
+        }
+    }
+
+    @Test
+    fun `background path cannot leave the style of the page`() {
+        val path = "x'); } </style><script>alert(1)</script>"
+        val document = Jsoup.parse("<html><head><style>${path.toCssImage()}</style></head><body></body></html>")
+
+        assertTrue(document.select("script").isEmpty())
+        assertEquals("url('x%27); } %3C/style>%3Cscript>alert(1)%3C/script>')", document.selectFirst("style")?.data())
+    }
 }

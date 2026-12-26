@@ -93,16 +93,10 @@ class HtmlProcessorRepositoryImpl(
             cssFontFamily = "'AppCustomFont', sans-serif"
         }
 
-        val bgImageStyle = if (config.backImagePath.isNotBlank()) {
-            "url('${config.backImagePath}')"
-        } else {
-            "none"
-        }
-
         return template
             .replace("QSPTEXTCOLOR", config.textColor.toHexColorStr())
             .replace("QSPBACKCOLOR", config.backColor.toHexColorStr())
-            .replace("QSPBACKIMAGE", bgImageStyle)
+            .replace("QSPBACKIMAGE", config.backImagePath.toCssImage())
             .replace("QSPLINKCOLOR", config.linkColor.toHexColorStr())
             .replace("QSPFONTSIZE", config.fontSize.toString())
             .replace("QSPCUSTOMFONTFACE", customFontFaceRule)

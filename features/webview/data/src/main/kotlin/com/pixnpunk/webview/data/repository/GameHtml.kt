@@ -9,7 +9,18 @@ internal const val PLAIN_TEXT_CLASS = "qsp-plain"
 internal const val IMAGE_LINK_CLASS = "qsp-image"
 internal const val IMAGE_LINK_SCHEME = "qspimg"
 
+private val UNSAFE_IN_CSS_URL = Regex("""[\p{Cntrl}'<]""")
+
 internal fun String.plainTextBody(): String = escapeHtml()
+
+internal fun String.toCssImage(): String =
+    if (isBlank()) {
+        "none"
+    } else {
+        val path = replace('\\', '/')
+            .replace(UNSAFE_IN_CSS_URL) { "%%%02X".format(it.value.single().code) }
+        "url('$path')"
+    }
 
 internal fun Document.forbidPageScripts() {
     head().prependElement("meta")
