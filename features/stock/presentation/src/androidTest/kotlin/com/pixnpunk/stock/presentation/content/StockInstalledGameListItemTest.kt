@@ -49,10 +49,13 @@ class StockInstalledGameListItemTest {
         preparation = GamePreparation.Scanning(filesFound = 120)
         setItem()
 
-        rule.onNodeWithText("Preparing · 120 files found").assertIsDisplayed()
+        rule.onNodeWithText("Preparing: 120 files found").assertIsDisplayed()
         rule.onNode(
             hasClickAction() and
-                SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Preparing · 120 files found")
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription,
+                    "Preparing: 120 files found"
+                )
         ).assertExists()
     }
 
