@@ -55,4 +55,8 @@
     <string name="settings_language_system">System default</string>
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_russian" translatable="false">Русский</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_privacy_policy_title">Privacy policy</string>
+    <string name="about_source_title">Quasporium on GitHub</string>
+    <string name="about_no_browser">No app can open this link</string>
 </resources>

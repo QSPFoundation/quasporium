@@ -28,6 +28,7 @@ sealed interface SettingsComponent {
     fun backToRoot()
 
     sealed class Child {
+        data object AboutChild : Child()
         data object AudioChild : Child()
         data object GeneralChild : Child()
         data object PicturesChild : Child()

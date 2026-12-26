@@ -35,6 +35,8 @@ fun SettingsAppBar(
                             stringResource(R.string.global_root_button_title)
                         }
 
+                    is SettingsComponent.Child.AboutChild -> stringResource(R.string.about_button_title)
+
                     is SettingsComponent.Child.AudioChild -> stringResource(R.string.audio_button_title)
 
                     is SettingsComponent.Child.GeneralChild -> stringResource(R.string.general_button_title)

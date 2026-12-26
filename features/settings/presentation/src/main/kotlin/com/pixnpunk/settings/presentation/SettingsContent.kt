@@ -11,6 +11,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.pixnpunk.settings.presentation.contents.SettingsAboutContent
 import com.pixnpunk.settings.presentation.contents.SettingsAudioContent
 import com.pixnpunk.settings.presentation.contents.SettingsGeneralContent
 import com.pixnpunk.settings.presentation.contents.SettingsImageContent
@@ -56,6 +57,9 @@ fun SettingsContent(
                 stack = stack
             ) { child ->
                 when (child.instance) {
+                    is SettingsComponent.Child.AboutChild ->
+                        SettingsAboutContent()
+
                     is SettingsComponent.Child.AudioChild ->
                         SettingsAudioContent()
 

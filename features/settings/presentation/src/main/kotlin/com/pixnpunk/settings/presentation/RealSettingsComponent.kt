@@ -116,6 +116,8 @@ class RealSettingsComponent(
             handleBackButton = true,
             childFactory = { config, _ ->
                 when (config) {
+                    is ChildConfig.About -> SettingsComponent.Child.AboutChild
+
                     is ChildConfig.Audio -> SettingsComponent.Child.AudioChild
 
                     is ChildConfig.General -> SettingsComponent.Child.GeneralChild
@@ -145,5 +147,8 @@ class RealSettingsComponent(
 
         @Serializable
         data object Audio : ChildConfig
+
+        @Serializable
+        data object About : ChildConfig
     }
 }
