@@ -34,5 +34,6 @@ sealed interface SettingsComponent {
         data object PicturesChild : Child()
         data object RootChild : Child()
         data object TextChild : Child()
+        data class LegalChild(val document: LegalDocument) : Child()
     }
 }

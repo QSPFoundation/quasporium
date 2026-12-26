@@ -122,6 +122,8 @@ class RealSettingsComponent(
 
                     is ChildConfig.General -> SettingsComponent.Child.GeneralChild
 
+                    is ChildConfig.Legal -> SettingsComponent.Child.LegalChild(config.document)
+
                     is ChildConfig.Pictures -> SettingsComponent.Child.PicturesChild
 
                     is ChildConfig.Root -> SettingsComponent.Child.RootChild
@@ -150,5 +152,8 @@ class RealSettingsComponent(
 
         @Serializable
         data object About : ChildConfig
+
+        @Serializable
+        data class Legal(val document: LegalDocument) : ChildConfig
     }
 }

@@ -41,6 +41,13 @@ fun SettingsAppBar(
 
                     is SettingsComponent.Child.GeneralChild -> stringResource(R.string.general_button_title)
 
+                    is SettingsComponent.Child.LegalChild -> stringResource(
+                        when (activeComponent.document) {
+                            LegalDocument.LICENSE -> R.string.about_license_title
+                            LegalDocument.LICENSE_EXCEPTION -> R.string.about_exception_title
+                        }
+                    )
+
                     is SettingsComponent.Child.PicturesChild -> stringResource(R.string.pictures_button_title)
 
                     is SettingsComponent.Child.TextChild -> stringResource(R.string.text_button_title)

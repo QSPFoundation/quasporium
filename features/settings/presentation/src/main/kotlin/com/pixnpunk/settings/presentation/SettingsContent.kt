@@ -15,6 +15,7 @@ import com.pixnpunk.settings.presentation.contents.SettingsAboutContent
 import com.pixnpunk.settings.presentation.contents.SettingsAudioContent
 import com.pixnpunk.settings.presentation.contents.SettingsGeneralContent
 import com.pixnpunk.settings.presentation.contents.SettingsImageContent
+import com.pixnpunk.settings.presentation.contents.SettingsLegalContent
 import com.pixnpunk.settings.presentation.contents.SettingsRootContent
 import com.pixnpunk.settings.presentation.contents.SettingsTextContent
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
@@ -56,9 +57,11 @@ fun SettingsContent(
                     .padding(horizontal = 16.dp),
                 stack = stack
             ) { child ->
-                when (child.instance) {
+                when (val instance = child.instance) {
                     is SettingsComponent.Child.AboutChild ->
-                        SettingsAboutContent()
+                        SettingsAboutContent(
+                            moveToChild = { component.moveToChild(it) }
+                        )
 
                     is SettingsComponent.Child.AudioChild ->
                         SettingsAudioContent()
@@ -68,6 +71,9 @@ fun SettingsContent(
                             isLocalSettings = component.isLocalSettings,
                             isTelemetryAvailable = component.isTelemetryAvailable
                         )
+
+                    is SettingsComponent.Child.LegalChild ->
+                        SettingsLegalContent(instance.document)
 
                     is SettingsComponent.Child.PicturesChild ->
                         SettingsImageContent(

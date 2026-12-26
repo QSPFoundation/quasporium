@@ -55,6 +55,9 @@
     <string name="settings_language_system">Как в системе</string>
     <string name="about_version">Версия %1$s (%2$d)</string>
     <string name="about_privacy_policy_title">Политика конфиденциальности</string>
+    <string name="about_license_title">Лицензия GNU GPL v3</string>
+    <string name="about_exception_title">Исключения из лицензии</string>
     <string name="about_source_title">Quasporium на GitHub</string>
     <string name="about_no_browser">Нет приложения, которое может открыть эту ссылку</string>
+    <string name="about_copyright">© 2026 участники Quasporium\nСвободная программа, без гарантий</string>
 </resources>

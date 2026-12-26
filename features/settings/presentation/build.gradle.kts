@@ -1,3 +1,5 @@
+import javax.inject.Inject
+
 plugins {
     alias(libs.plugins.quasporium.android.feature)
 }
@@ -27,4 +29,29 @@ dependencies {
     implementation(libs.androidx.window.core)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.serialization.core)
+}
+
+abstract class CopyLicenses @Inject constructor(private val files: FileSystemOperations) : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val licenses: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        files.sync {
+            from(licenses)
+            into(outputDir)
+        }
+    }
+}
+
+val copyLicenses = tasks.register<CopyLicenses>("copyLicenses") {
+    licenses.from(rootProject.file("LICENSE"), rootProject.file("LICENSE-EXCEPTION.md"))
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(copyLicenses, CopyLicenses::outputDir)
 }
