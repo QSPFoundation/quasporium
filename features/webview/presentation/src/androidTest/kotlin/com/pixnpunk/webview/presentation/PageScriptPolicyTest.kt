@@ -78,10 +78,10 @@ class PageScriptPolicyTest {
     @Test
     fun theAppCanStillChangeThePage() {
         val value = evaluate(
-            "document.documentElement.style.setProperty('--qsp-bottom-inset', '56px');" +
-                "document.documentElement.style.getPropertyValue('--qsp-bottom-inset')"
+            "document.documentElement.style.setProperty('--qsp-font-size', '20px');" +
+                "document.documentElement.style.getPropertyValue('--qsp-font-size')"
         )
 
-        assertEquals("\"56px\"", value)
+        assertEquals("\"20px\"", value)
     }
 }

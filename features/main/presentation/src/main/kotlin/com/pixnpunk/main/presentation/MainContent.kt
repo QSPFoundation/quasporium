@@ -58,10 +58,9 @@ fun MainContent(
     ) { paddingValues ->
         GameWebView(
             modifier = Modifier
-                .padding(top = paddingValues.calculateTopPadding())
+                .padding(paddingValues)
                 .fillMaxSize(),
-            component = component.gameWebViewComponent,
-            bottomInset = sheetPeekHeight
+            component = component.gameWebViewComponent
         )
     }
 }
