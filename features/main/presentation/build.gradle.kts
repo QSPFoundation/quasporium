@@ -28,4 +28,6 @@ dependencies {
 
     implementation(libs.essenty.coroutines)
     implementation(libs.androidx.lifecycle.runtime.compose)
+
+    androidTestImplementation(libs.androidx.compose.adaptive.layout)
 }
